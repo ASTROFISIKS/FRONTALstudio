@@ -5,6 +5,14 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
         <base href="">
+        <script>
+          // Notify parent as soon as the first frame is rendered
+          window.firstFrame = function() {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage('firstFrame', '*');
+            }
+          };
+        </script>
         <style>
             :root {
               --canvas-opacity: 1;
