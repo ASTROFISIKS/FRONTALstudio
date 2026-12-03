@@ -1,9 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="nl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>FRONTALstudio</title>
+<meta name="description" content="Onafhankelijke muziekstudio aan de Anspachlaan 77 in Brussel. Recording, mixing en masterclasses.">
+<link rel="icon" href="beelden/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="beelden/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="beelden/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FRONTALstudio">
+<meta property="og:title" content="FRONTALstudio">
+<meta property="og:description" content="Onafhankelijke muziekstudio aan de Anspachlaan 77 in Brussel. Recording, mixing en masterclasses.">
+<meta property="og:url" content="https://frontalstudio.be/">
+<meta property="og:image" content="https://frontalstudio.be/beelden/og-frontalstudio.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--blue:#3a4ff0;--black:#0a0a0a;--white:#f0f0f0;--white-pure:#fff}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
@@ -32,10 +45,14 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;o
 .folder.opening{animation:folderOpen 0.3s ease forwards;pointer-events:none}
 @media(max-width:768px){.blue-panel{flex:0 0 60%;padding:0 1.5rem 0.8rem}.hero-title{font-size:clamp(2rem,10vw,6.4rem)}.tagline-bar{padding:0.6rem 1.5rem}.tagline-text{font-size:0.55rem}.folder-icon{width:44px;height:37px}.folder-label{font-size:0.5rem}}
 @media(max-width:480px){.blue-panel{flex:0 0 55%}.hero-title{font-size:2rem}}
+.splat-load{position:absolute;top:1.2rem;left:2rem;z-index:10;background:var(--black);color:var(--white-pure);border:none;font-family:inherit;font-size:0.5rem;font-weight:900;letter-spacing:0.2em;padding:0.6rem 0.9rem;cursor:pointer;display:none}
+@media(max-width:768px){.splat-load{display:block;left:1.5rem}}
+@media(max-width:768px){.folder--studio{left:8%!important;top:12%!important}.folder--contact{left:40%!important;top:12%!important}.folder--mood{right:8%!important;left:auto!important;top:12%!important}.folder--archief{left:22%!important;right:auto!important;top:52%!important}.folder--masterclasses{left:55%!important;top:52%!important}}
 </style></head><body>
 <div class="desktop">
 <div class="blue-panel">
-<iframe id="splat-home" src="splat.html" allow="autoplay; xr-spatial-tracking" allowfullscreen></iframe>
+<iframe id="splat-home" data-src="splat.html" allow="autoplay; xr-spatial-tracking" allowfullscreen></iframe>
+<button class="splat-load" id="splatLoad" type="button">3D-SCAN LADEN</button>
 <div id="splat-home-tint"></div>
 <div class="lang-switch" id="langSwitch"><button data-lang="en">EN</button><span class="lang-sep">/</span><button data-lang="nl" class="active">NL</button><span class="lang-sep">/</span><button data-lang="fr">FR</button></div>
 <div class="hero-title">FRONTALstudio</div>
@@ -58,8 +75,12 @@ document.getElementById("langSwitch").addEventListener("click",function(e){if(e.
 var sel=null;var fs=document.querySelectorAll(".folder");for(var i=0;i<fs.length;i++){fs[i].addEventListener("click",function(e){e.preventDefault();if(sel)sel.classList.remove("selected");this.classList.add("selected");sel=this})}
 document.getElementById("desktopArea").addEventListener("click",function(e){if(e.target.id==="desktopArea"){if(sel){sel.classList.remove("selected");sel=null}}});
 function openFolder(el,page){el.classList.add("opening");setTimeout(function(){window.location.href=page+".html"},300)}
-// Hide splat controls
+// 3D-scan: op desktop laden na de rest van de pagina, op gsm pas na een tik (58 MB)
 var sf=document.getElementById('splat-home');
+function loadSplat(){if(sf&&!sf.src){sf.src=sf.getAttribute('data-src');var b=document.getElementById('splatLoad');if(b)b.style.display='none'}}
+document.getElementById('splatLoad').addEventListener('click',loadSplat);
+if(!window.matchMedia('(max-width:768px)').matches){if(document.readyState==='complete')loadSplat();else window.addEventListener('load',loadSplat)}
+// Hide splat controls
 if(sf){sf.addEventListener('load',function(){
   try{
     var sd=sf.contentDocument||sf.contentWindow.document;
