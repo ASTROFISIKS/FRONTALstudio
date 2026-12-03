@@ -11,7 +11,6 @@ Je werkt aan de website van FRONTAL Studio, een VZW en onafhankelijke muziekstud
 
 - Pure HTML/CSS/JS. Geen framework, geen build-stap, geen npm-packages. Hou dat zo, tenzij Lenz bewust anders beslist.
 - **Alleen de map `site/` staat live.** `vercel.json` zet `outputDirectory: "site"` en `cleanUrls: true` (dus `/contact` = `site/contact.html`).
-- `index.html`, `archief.html` en `studio.html` in de root zijn oude kopieën van maart 2026. Ze staan niet live. Niet aanpassen.
 - Elke pagina is één zelfstandig bestand: CSS in `<style>`, JS in `<script>`. De bestaande afbeeldingen zitten als base64 in de HTML; laat die zo.
 - **Nieuwe afbeeldingen** (foto's, deelafbeeldingen, favicon) komen als apart bestand in `site/beelden/`: JPEG of PNG, maximaal 1600 px breed, liefst onder 300 KB, bestandsnaam in kleine letters met koppeltekens. Link ze relatief (`beelden/studio-1.jpg`). Uitzondering: covers in het archief blijven base64 (`/archief-release`).
 - Hosting: Vercel. Elke push naar `main` staat binnen ongeveer een minuut live op frontalstudio.be. Een push naar een andere branch geeft een preview-link, niet live.
@@ -22,14 +21,13 @@ Je werkt aan de website van FRONTAL Studio, een VZW en onafhankelijke muziekstud
 
 | Bestand | Wat | Let op |
 |---|---|---|
-| `index.html` | Homepage: blauw paneel met 3D-scan (iframe `splat.html`), titel, tagline EN/NL/FR, "bureaublad" met mappen STUDIO, CONTACT, MOOD_app.zip, ARCHIEF, MASTERCLASSES | Mapposities staan inline (`style="left:37%;top:16%"`). MOOD_app.zip opent https://moodapp2026.netlify.app/ |
+| `index.html` | Homepage: blauw paneel met 3D-scan (iframe `splat.html`, via `data-src`: op desktop geladen na de pagina, op gsm pas na een tik op 3D-SCAN LADEN), titel, tagline EN/NL/FR, "bureaublad" met mappen STUDIO, CONTACT, MOOD_app.zip, ARCHIEF, MASTERCLASSES | Mapposities staan inline (`style="left:37%;top:16%"`). MOOD_app.zip opent https://moodapp2026.netlify.app/ |
 | `studio.html` | 3D-scan Studio 1 (`splat.html`) + gear Studio 1, 3D-scan Studio 2 (`splat-studio2.html`) + gear Studio 2, EN/NL/FR | Gear staat als `<span>`-lijst in `.gear-items`. Studio 2 is van Michiel |
 | `archief.html` | Diagonale artiestenlijst; klik = releases met covers | 8,3 MB door base64-covers. Nooit volledig inlezen. Gebruik `/archief-release` |
 | `contact.html` | Formulier via Web3Forms → frontalstudiobxl@gmail.com, mail, Instagram | Blauwe achtergrond |
 | `masterclasses.html` | Beatmaking/Mixing-sessies, €200 cash, formulier via Web3Forms | Data staan in de sessieblokken én in de `<select>` |
 | `mood.html` | FRONTAL Mood Radio (NTS-streams) | Live op /mood maar nergens gelinkt |
 | `splat.html`, `splat-studio2.html` | SuperSplat-viewer exports (PlayCanvas) | 58–60 MB elk. Nooit openen of lezen |
-| `splat1.html`, `splat3.html`, `splat 17.29.08.html`, `indexOUDEMOODAPP.html` | Oude versies, nergens gelinkt | Mogen weg als Lenz dat beslist |
 
 ## Hulpmiddelen in deze repo
 
@@ -101,10 +99,12 @@ Staat er iets kapot online: in GitHub Desktop → *History* → rechtsklik op de
 - Covers: JPEG, 600×600 px, liefst onder 100 KB.
 - Gebruik `/archief-release`; die beschrijft de veilige werkwijze.
 
-## Bekende problemen (stand 2 december 2026)
+## Stand van zaken (3 december 2026)
 
-- `contact.html`: de terugknop wijst naar `file:///Users/paulorietjens/Downloads/index.html` en werkt dus niet online. Moet `index.html` zijn.
-- `masterclasses.html`: alle data (24 juni – 11 juli 2026) zijn voorbij.
-- `archief.html`: geen knop terug naar de homepage.
-- Geen enkele pagina heeft een favicon, `meta description` of Open Graph-afbeelding. Op `index`, `studio` en `contact` staat `lang="en"` terwijl Nederlands de basis is.
-- `index.html` laadt `splat.html` (58,7 MB, ±43 MB over het netwerk) bij elk bezoek. `studio.html` laadt twee scans (±87 MB) zonder `loading="lazy"`.
+Opgelost: terugknop contact, verlopen masterclass-data (pagina is nu een interesselijst tot er nieuwe data zijn), navigatiebalk archief, favicon + meta description + Open Graph op alle pagina's (`site/beelden/`), `lang="nl"`, homepage-scan niet meer automatisch op gsm, tweede studioscan `loading="lazy"`, oude bestanden verwijderd.
+
+Nog open:
+- Masterclasses: nieuwe data invullen zodra ze er zijn (sessieblok + `<select>`).
+- `og-frontalstudio.jpg` is een typografische deelafbeelding; vervang door een echte studiofoto (1200×630) als die er is.
+- De scans zelf zijn nog 58–60 MB: opnieuw exporteren onder 25 MB met de bronbestanden van Paulo.
+- `mood.html`: linken of weghalen (beslissing Lenz/Paulo).

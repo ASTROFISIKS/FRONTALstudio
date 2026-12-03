@@ -33,7 +33,6 @@ FRONTALstudio/
 │   └── pagina-sjabloon.html startpunt voor nieuwe pagina's (staat niet live)
 ├── vercel.json              hostingconfig
 ├── package.json             alleen metadata, geen dependencies
-├── index.html, archief.html, studio.html   OUD (maart 2026) — staan niet live
 └── site/                    ← DIT STAAT LIVE
     ├── index.html               homepage (bureaublad met mappen + 3D-scan)
     ├── studio.html              studio 1 + 2, gear, 3D-scans
@@ -43,7 +42,7 @@ FRONTALstudio/
     ├── mood.html                FRONTAL Mood Radio (online op /mood, niet gelinkt)
     ├── splat.html               3D-scan Studio 1 (58,7 MB)
     ├── splat-studio2.html       3D-scan Studio 2 (60,4 MB)
-    └── splat1.html, splat3.html, "splat 17.29.08.html", indexOUDEMOODAPP.html   oud, niet gelinkt
+    └── beelden/                 favicon, deelafbeelding en nieuwe foto's
 ```
 
 ## Lokaal bekijken
