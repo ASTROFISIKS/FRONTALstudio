@@ -3,7 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ARCHIEF — FRONTAL</title>
+<title>FRONTALstudio — Archief</title>
+<meta name="description" content="Artiesten en releases die in FRONTAL Studio gemaakt werden.">
+<link rel="icon" href="beelden/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="beelden/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="beelden/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FRONTALstudio">
+<meta property="og:title" content="FRONTALstudio — Archief">
+<meta property="og:description" content="Artiesten en releases die in FRONTAL Studio gemaakt werden.">
+<meta property="og:url" content="https://frontalstudio.be/archief">
+<meta property="og:image" content="https://frontalstudio.be/beelden/og-frontalstudio.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
 
@@ -234,11 +247,19 @@
     .release-card { width: 140px; }
     .cover-wrap { width: 140px; height: 140px; }
   }
+
+  /* ═══ NAVIGATIE ═══ */
+  .nav { position:fixed; top:0; left:0; width:100%; padding:1.2rem 2rem; display:flex; justify-content:space-between; align-items:center; z-index:200; background:rgba(58,79,240,0.85); backdrop-filter:blur(12px); }
+  .nav .back { font-size:0.8rem; font-weight:900; letter-spacing:-0.09em; color:var(--white); text-decoration:none; transition:opacity 0.3s; }
+  .nav .back:hover { opacity:0.6; }
+  .nav .lbl { font-size:0.5rem; font-weight:900; letter-spacing:0.2em; text-transform:uppercase; color:var(--white); }
+  .archive-canvas { padding-top: calc(7vh + 3.5rem); }
+  @media (max-width: 768px) { .nav { padding:1rem 1.5rem; } }
 </style>
 </head>
 <body>
 <div class="diag-line"></div>
-<div class="archive-label">Archief</div>
+<nav class="nav"><a href="index.html" class="back">← FRONTALstudio</a><span class="lbl">ARCHIEF</span></nav>
 <div class="archive-canvas" id="canvas">
 <div class="artist-row" style="--i:0;--n:35"><button class="artist-btn" data-name="Absolem" onclick="selectArtist(this)">Absolem</button></div>
 <div class="artist-row" style="--i:1;--n:35"><button class="artist-btn" data-name="Alex Deforce" onclick="selectArtist(this)">Alex Deforce</button></div>
