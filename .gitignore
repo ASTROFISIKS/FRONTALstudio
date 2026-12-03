@@ -1,0 +1,12 @@
+# Mac-rommel
+.DS_Store
+**/.DS_Store
+
+# Lokale instellingen van Claude Code (persoonlijk, niet delen)
+.claude/settings.local.json
+**/.claude/settings.local.json
+
+# Editor en tools
+.vscode/
+node_modules/
+*.log

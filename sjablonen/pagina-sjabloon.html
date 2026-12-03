@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<!--
+  FRONTALstudio — PAGINASJABLOON
+  Kopieer dit bestand naar site/<naam>.html (kleine letters, koppeltekens, geen spaties).
+  Alles wat je moet invullen is gemarkeerd met PAS AAN.
+  Kleurschema: <body class="blauw"> (zoals contact/masterclasses) of <body class="zwart"> (zoals studio).
+  Verwijder de voorbeeldblokken die je niet nodig hebt. Laat de CSS-variabelen, de grain en de navigatie staan.
+-->
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- PAS AAN: paginanaam -->
+<title>FRONTALstudio — Paginanaam</title>
+<!-- PAS AAN: één zin over deze pagina (verschijnt in Google en bij het delen van de link) -->
+<meta name="description" content="Eén zin over deze pagina.">
+<!-- PAS AAN: titel en beschrijving voor de preview in WhatsApp, Instagram, LinkedIn -->
+<meta property="og:title" content="FRONTALstudio — Paginanaam">
+<meta property="og:description" content="Eén zin over deze pagina.">
+<meta property="og:type" content="website">
+<!-- PAS AAN (later): deelafbeelding van 1200x630 px in site/beelden/, bv. og-paginanaam.jpg -->
+<!-- <meta property="og:image" content="https://frontalstudio.be/beelden/og-paginanaam.jpg"> -->
+<style>
+:root{--blue:#3a4ff0;--black:#0a0a0a;--white:#f0f0f0;--white-pure:#fff}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth}
+body{font-family:'Nimbus Sans','Nimbus Sans L','Helvetica Neue','Arial',sans-serif;min-height:100vh;display:flex;flex-direction:column}
+
+/* Grain: op elke FRONTAL-pagina */
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:0.03;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-repeat:repeat;background-size:200px}
+
+/* ── Kleurschema BLAUW (zoals contact en masterclasses) ── */
+body.blauw{background:var(--blue);color:var(--black)}
+body.blauw ::selection{background:var(--black);color:var(--white-pure)}
+body.blauw .nav{background:rgba(58,79,240,0.85)}
+body.blauw .back,body.blauw .lbl,body.blauw .label,body.blauw .foot{color:var(--black)}
+body.blauw .tekst{color:var(--white)}
+body.blauw .blok{background:rgba(0,0,0,0.12);border:1px solid var(--black)}
+body.blauw .lijn{border-top:1px solid var(--black)}
+body.blauw .knop{background:var(--black);color:var(--white-pure)}
+
+/* ── Kleurschema ZWART (zoals studio) ── */
+body.zwart{background:var(--black);color:var(--white)}
+body.zwart ::selection{background:var(--blue);color:var(--white-pure)}
+body.zwart .nav{background:rgba(10,10,10,0.8)}
+body.zwart .back{color:var(--white-pure);opacity:0.5}
+body.zwart .back:hover{opacity:1}
+body.zwart .lbl{color:var(--white-pure);opacity:0.25}
+body.zwart .label{color:var(--blue)}
+body.zwart .tekst{color:var(--white);opacity:0.6}
+body.zwart .blok{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.12)}
+body.zwart .lijn{border-top:1px solid rgba(255,255,255,0.12)}
+body.zwart .knop{background:var(--blue);color:var(--white-pure)}
+body.zwart .foot{color:var(--white);opacity:0.15}
+
+/* ── Navigatie (vast bovenaan) ── */
+.nav{position:fixed;top:0;left:0;width:100%;padding:1.2rem 2rem;display:flex;justify-content:space-between;align-items:center;z-index:100;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.back{font-size:0.8rem;font-weight:900;letter-spacing:-0.09em;text-decoration:none;transition:opacity 0.3s}
+.back:hover{opacity:0.6}
+.lbl{font-size:0.5rem;font-weight:900;letter-spacing:0.2em;text-transform:uppercase}
+
+/* ── Inhoud ── */
+.main{flex:1;display:flex;justify-content:center;padding:7rem 2rem 4rem}
+.container{width:100%;max-width:640px}
+h1{font-size:3.4rem;font-weight:900;letter-spacing:-0.09em;line-height:1;color:var(--white-pure);margin-bottom:0.8rem}
+.subtitel{font-size:1rem;font-weight:900;letter-spacing:-0.02em;color:var(--white-pure);margin-bottom:2rem}
+.tekst{font-size:0.8rem;line-height:1.75;margin-bottom:1.2rem;max-width:520px}
+.sectie{margin-top:3rem}
+h2{font-size:1rem;font-weight:900;letter-spacing:-0.02em;color:var(--white-pure);margin-bottom:1rem}
+.label{display:block;font-size:0.55rem;font-weight:900;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:0.4rem}
+.blok{padding:1.2rem;margin-bottom:0.8rem}
+.blok-titel{font-size:0.85rem;font-weight:900;letter-spacing:-0.02em;color:var(--white-pure);margin-bottom:0.3rem}
+.blok .tekst{margin-bottom:0}
+.knop{display:inline-block;border:none;font-family:inherit;font-size:0.7rem;font-weight:900;letter-spacing:0.05em;padding:1rem 2.5rem;text-decoration:none;cursor:pointer;transition:opacity 0.3s,transform 0.1s;margin-top:0.5rem}
+.knop:hover{opacity:0.75}
+.knop:active{transform:scale(0.98)}
+.lijn{margin-top:3rem;padding-top:2rem}
+.info-rij{display:flex;gap:3rem;flex-wrap:wrap}
+.info-blok{flex:1;min-width:160px}
+.info-waarde{font-size:0.8rem;color:var(--white-pure);line-height:1.6}
+.info-waarde a{color:var(--white-pure);text-decoration:none;transition:opacity 0.3s}
+.info-waarde a:hover{opacity:0.7}
+.foot{padding:3rem 2rem;text-align:center;font-size:0.45rem;font-weight:900;letter-spacing:0.15em;text-transform:uppercase}
+
+@media(max-width:600px){
+  .nav{padding:1rem 1.5rem}
+  .main{padding:6rem 1.5rem 3rem}
+  h1{font-size:2.2rem}
+  .info-rij{flex-direction:column;gap:1.5rem}
+}
+</style>
+</head>
+<!-- PAS AAN: class="blauw" of class="zwart" -->
+<body class="blauw">
+
+<nav class="nav">
+  <a href="index.html" class="back">← FRONTALstudio</a>
+  <!-- PAS AAN: label in hoofdletters -->
+  <span class="lbl">PAGINANAAM</span>
+</nav>
+
+<main class="main">
+  <div class="container">
+
+    <!-- PAS AAN: titel en ondertitel -->
+    <h1>Paginatitel</h1>
+    <p class="subtitel">ONDERTITEL IN HOOFDLETTERS</p>
+
+    <!-- PAS AAN: inleiding (kort, direct, geen marketingtaal) -->
+    <p class="tekst">Twee of drie zinnen die zeggen waar deze pagina over gaat en voor wie ze is.</p>
+
+    <!-- VOORBEELD: sectie met blokken (zoals de sessies op masterclasses). Verwijder als je het niet nodig hebt. -->
+    <section class="sectie">
+      <h2>Sectietitel</h2>
+
+      <div class="blok">
+        <span class="label">Label</span>
+        <div class="blok-titel">Titel van het blok</div>
+        <p class="tekst">Korte uitleg of details.</p>
+      </div>
+
+      <div class="blok">
+        <span class="label">Label</span>
+        <div class="blok-titel">Titel van het blok</div>
+        <p class="tekst">Korte uitleg of details.</p>
+      </div>
+    </section>
+
+    <!-- VOORBEELD: knop. PAS AAN: link (mailto:, een andere pagina, of een externe link) -->
+    <section class="sectie">
+      <a class="knop" href="mailto:frontalstudiobxl@gmail.com">Neem contact op</a>
+    </section>
+
+    <!-- VOORBEELD: infoblok onderaan (zoals op contact). Verwijder als je het niet nodig hebt. -->
+    <div class="lijn">
+      <div class="info-rij">
+        <div class="info-blok">
+          <span class="label">Locatie</span>
+          <div class="info-waarde">Anspachlaan 77<br>1000 Brussel</div>
+        </div>
+        <div class="info-blok">
+          <span class="label">Socials</span>
+          <div class="info-waarde"><a href="https://instagram.com/frontalstudio" target="_blank" rel="noopener">Instagram</a></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="foot">FRONTALstudio · Brussel</footer>
+
+</body>
+</html>
