@@ -1,0 +1,9 @@
+# Mac-rommel
+.DS_Store
+**/.DS_Store
+
+
+# Editor en tools
+.vscode/
+node_modules/
+*.log
