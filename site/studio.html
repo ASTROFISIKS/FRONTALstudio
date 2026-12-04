@@ -11,6 +11,10 @@
 <meta property="og:title" content="FRONTALstudio — Studio">
 <meta property="og:description" content="Studio 1 en Studio 2 van FRONTAL in 3D, met de volledige gearlijst.">
 <meta property="og:url" content="https://frontalstudio.be/studio">
+<link rel="canonical" href="https://frontalstudio.be/studio">
+<meta property="og:locale" content="nl_BE">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="fr_BE">
 <meta property="og:image" content="https://frontalstudio.be/beelden/og-frontalstudio.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -113,14 +117,10 @@ body.en .t-en-b{display:block}
 </style>
 </head>
 <body class="nl">
-<div class="nav"><a class="back" href="index.html">FRONTALstudio</a><span class="lbl">Studio</span></div>
-<div class="lang">
-<button class="" onclick="setLang('en')">EN</button>
-<button onclick="setLang('nl')">NL</button>
-<button onclick="setLang('fr')">FR</button>
-</div>
+<div class="nav"><a class="back" href="index.html">← FRONTALstudio</a><span class="lbl">Studio</span></div>
+<div class="lang lang-sw" role="group" aria-label="Taal / Language / Langue"><button type="button" data-lang="en">EN</button><button type="button" data-lang="nl">NL</button><button type="button" data-lang="fr">FR</button></div>
 <div class="splat-container" style="position:relative;height:85vh;overflow:hidden">
-<iframe id="splat-bg" src="splat.html" allow="autoplay; xr-spatial-tracking" allowfullscreen></iframe>
+<iframe id="splat-bg" title="3D-scan van Studio 1" src="splat.html" allow="autoplay; xr-spatial-tracking" allowfullscreen></iframe>
 <div id="splat-tint"></div>
 <div class="splat-label">Studio 1</div>
 </div>
@@ -130,7 +130,7 @@ body.en .t-en-b{display:block}
 </div>
 
 <div class="splat-container" style="position:relative;height:85vh;overflow:hidden">
-<iframe id="splat-bg2" class="splat-iframe" src="splat-studio2.html" loading="lazy" allow="autoplay; xr-spatial-tracking" allowfullscreen></iframe>
+<iframe id="splat-bg2" title="3D-scan van Studio 2" class="splat-iframe" src="splat-studio2.html" loading="lazy" allow="autoplay; xr-spatial-tracking" allowfullscreen></iframe>
 <div id="splat-tint2" class="splat-tint-overlay"></div>
 <div class="splat-label">Studio 2</div>
 </div>
@@ -138,7 +138,7 @@ body.en .t-en-b{display:block}
 <div class="gear">
 <div class="gear-items"><span>ATC SCM25</span> · <span>PMC 6-2 pair</span> · <span>NS10-M Studio pair</span> · <span>Neumann U87 vintage (modded early '70s)</span> · <span>EV 635A (vintage)</span> · <span>EV RE11 (vintage)</span> · <span>AKG D12E (vintage)</span> · <span>Revox D19 (vintage)</span> · <span>Beyerdynamic M160 (×2)</span> · <span>Chandler TG2 Preamplifier</span> · <span>Chandler RS124 Tube Compressor</span> · <span>Chandler LTD-2 Compressor</span> · <span>Cranesong HEDD Quantum Converter</span> · <span>AKG BX5 Spring Reverb</span> · <span>Thermionic Culture — The Swift Valve Equalizer</span> · <span>Thermionic Culture — The Snow Petrel Valve Preamplifier</span> · <span>UAD Apollo X8 Interface</span> · <span>Arturia V Collection 8</span> · <span>Arturia FX Collection</span> · <span>Melodyne Essential 4</span> · <span>Fender Vibrochamp 1972</span> · <span>Sequential Prophet-5 Rev 4</span> · <span>Moog Realistic Concertmate MG-1</span> · <span>Hohner Organa 30 (vintage)</span> · <span>Ace Tone FR6 (vintage)</span> · <span>Korg Mini Pops 120 (vintage)</span> · <span>Critter &amp; Guitari Organelle w/ custom patches</span> · <span>Sigma DM-15</span> · <span>Gianini Brazilian Nylon Guitar (vintage)</span> · <span>Fender Mustang 2003 (Japan)</span> · <span>Hofner Bass 1963 (vintage)</span> · <span>Epiphone 1956 Les Paul Goldtop</span> · <span>Some guitar FX pedals, crappy creative mics, etc.</span></div>
 </div>
-<div class="foot">Anspachlaan 77, 1000 Brussel</div>
+<div class="foot" data-i18n="addr">Anspachlaan 77, 1000 Brussel</div>
 
 
 
@@ -161,15 +161,45 @@ hideSplatControls(document.getElementById('splat-bg'));
 hideSplatControls(document.getElementById('splat-bg2'));
 </script>
 <script>
-function setLang(l){
-  document.body.className=l;
-  document.querySelectorAll('.lang button').forEach(b=>b.classList.remove('on'));
-  event.target.classList.add('on');
+/* Taal: EN/NL/FR. Teksten staan in T; elementen met data-i18n krijgen de tekst van hun sleutel. De keuze wordt onthouden over alle pagina's. */
+(function(){
+var T={
+"nl": {
+"addr": "Anspachlaan 77, 1000 Brussel",
+"s1": "3D-scan van Studio 1",
+"s2": "3D-scan van Studio 2"
+},
+"en": {
+"addr": "Anspachlaan 77, 1000 Brussels",
+"s1": "3D scan of Studio 1",
+"s2": "3D scan of Studio 2"
+},
+"fr": {
+"addr": "Boulevard Anspach 77, 1000 Bruxelles",
+"s1": "Scan 3D du Studio 1",
+"s2": "Scan 3D du Studio 2"
 }
-// Auto-detect
-const ul=navigator.language||'en';
-if(ul.startsWith('nl'))setLang('nl');
-else if(ul.startsWith('fr'))setLang('fr');
+};
+var cur='nl';
+function det(){try{var s=localStorage.getItem('frontal-lang');if(s&&T[s])return s}catch(e){}var b=(navigator.language||'en').toLowerCase();if(b.indexOf('nl')===0)return'nl';if(b.indexOf('fr')===0)return'fr';return'en'}
+window.tr=function(k){return (T[cur]&&T[cur][k]!==undefined)?T[cur][k]:(T.nl[k]!==undefined?T.nl[k]:k)};
+window.getLang=function(){return cur};
+window.setLang=function(l){if(!T[l])return;cur=l;document.documentElement.lang=l;try{localStorage.setItem('frontal-lang',l)}catch(e){}
+var q=function(s){return document.querySelectorAll(s)};
+q('[data-i18n]').forEach(function(el){el.textContent=tr(el.getAttribute('data-i18n'))});
+q('[data-i18n-html]').forEach(function(el){el.innerHTML=tr(el.getAttribute('data-i18n-html'))});
+q('[data-i18n-ph]').forEach(function(el){el.setAttribute('placeholder',tr(el.getAttribute('data-i18n-ph')))});
+q('[data-i18n-label]').forEach(function(el){el.setAttribute('label',tr(el.getAttribute('data-i18n-label')))});
+q('.lang-sw button').forEach(function(b){var on=b.getAttribute('data-lang')===l;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+document.dispatchEvent(new CustomEvent('langchange',{detail:l}))};
+document.querySelectorAll('.lang-sw button').forEach(function(b){b.addEventListener('click',function(){setLang(b.getAttribute('data-lang'))})});
+setLang(det());
+})();
+</script>
+<script>
+document.addEventListener('langchange',function(e){document.body.classList.remove('en','nl','fr');document.body.classList.add(e.detail);
+document.getElementById('splat-bg').title=tr('s1');document.getElementById('splat-bg2').title=tr('s2')});
+document.body.classList.add(getLang());
 </script>
 
 
