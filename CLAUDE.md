@@ -105,6 +105,6 @@ Opgelost: alle pagina's drietalig met taalschakelaar, mappen op de homepage hoge
 
 Nog open:
 - Masterclasses: nieuwe data invullen zodra ze er zijn (sessieblok + `<select>`).
-- `og-frontalstudio.jpg` is een typografische deelafbeelding; vervang door een echte studiofoto (1200×630) als die er is.
+- `og-frontalstudio-logo.jpg` is de deelafbeelding (F-logo + FRONTALstudio, 1200×630). Een nieuwe versie: geef ze een nieuwe bestandsnaam, anders blijft WhatsApp de oude tonen.
 - De scans zelf zijn nog 58–60 MB: opnieuw exporteren onder 25 MB met de bronbestanden van Paulo.
 - `mood.html`: linken of weghalen (beslissing Lenz/Paulo).
