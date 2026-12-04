@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FRONTALstudio</title>
 <meta name="description" content="Onafhankelijke muziekstudio aan de Anspachlaan 77 in Brussel. Recording, mixing en masterclasses.">
 <link rel="icon" href="beelden/favicon.svg" type="image/svg+xml">
@@ -13,6 +13,10 @@
 <meta property="og:title" content="FRONTALstudio">
 <meta property="og:description" content="Onafhankelijke muziekstudio aan de Anspachlaan 77 in Brussel. Recording, mixing en masterclasses.">
 <meta property="og:url" content="https://frontalstudio.be/">
+<link rel="canonical" href="https://frontalstudio.be/">
+<meta property="og:locale" content="nl_BE">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="fr_BE">
 <meta property="og:image" content="https://frontalstudio.be/beelden/og-frontalstudio.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -43,6 +47,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;o
 .folder.selected .folder-label{background:var(--blue);color:var(--white-pure);opacity:1;padding:0.1rem 0.3rem;margin:-0.1rem -0.3rem}
 @keyframes folderOpen{0%{transform:scale(1);opacity:1}50%{transform:scale(1.15);opacity:0.7}100%{transform:scale(0.9);opacity:0}}
 .folder.opening{animation:folderOpen 0.3s ease forwards;pointer-events:none}
+@media(min-width:769px) and (max-height:860px){.blue-panel{flex:0 0 80%}}
+@media(min-width:769px) and (max-height:700px){.blue-panel{flex:0 0 76%}}
 @media(max-width:768px){.blue-panel{flex:0 0 60%;padding:0 1.5rem 0.8rem}.hero-title{font-size:clamp(2rem,10vw,6.4rem)}.tagline-bar{padding:0.6rem 1.5rem}.tagline-text{font-size:0.55rem}.folder-icon{width:44px;height:37px}.folder-label{font-size:0.5rem}}
 @media(max-width:480px){.blue-panel{flex:0 0 55%}.hero-title{font-size:2rem}}
 .splat-load{position:absolute;top:1.2rem;left:2rem;z-index:10;background:var(--black);color:var(--white-pure);border:none;font-family:inherit;font-size:0.5rem;font-weight:900;letter-spacing:0.2em;padding:0.6rem 0.9rem;cursor:pointer;display:none}
@@ -51,25 +57,25 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;o
 </style></head><body>
 <div class="desktop">
 <div class="blue-panel">
-<iframe id="splat-home" data-src="splat.html" allow="autoplay; xr-spatial-tracking" allowfullscreen></iframe>
-<button class="splat-load" id="splatLoad" type="button">3D-SCAN LADEN</button>
+<iframe id="splat-home" title="3D-scan van de studio" data-src="splat.html" allow="autoplay; xr-spatial-tracking" allowfullscreen></iframe>
+<button class="splat-load" id="splatLoad" type="button" data-i18n="scan">3D-SCAN LADEN</button>
 <div id="splat-home-tint"></div>
 <div class="lang-switch" id="langSwitch"><button data-lang="en">EN</button><span class="lang-sep">/</span><button data-lang="nl" class="active">NL</button><span class="lang-sep">/</span><button data-lang="fr">FR</button></div>
 <div class="hero-title">FRONTALstudio</div>
 </div>
 <div class="tagline-bar"><div class="tagline-text" data-i18n="tagline">INDEPENDENT MUSIC STUDIO BASED IN BRUSSELS</div></div>
 <div class="desktop-area" id="desktopArea">
-<a class="folder folder--studio" href="#" data-page="studio" onclick="event.preventDefault();openFolder(this,'studio')" style="left:37%;top:16%"><div class="folder-icon"><svg viewBox="0 0 56 48" xmlns="http://www.w3.org/2000/svg"><path d="M2 12C2 10.9 2.9 10 4 10H20L24 4H52C53.1 4 54 4.9 54 6V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V12Z" fill="#c8960a"/><path d="M2 16H54V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V16Z" fill="#f0c628"/><path d="M2 16H54V20H2V16Z" fill="#f5d44a" opacity="0.6"/></svg></div><span class="folder-label">STUDIO</span></a>
-<a class="folder folder--contact" href="#" data-page="contact" onclick="event.preventDefault();openFolder(this,'contact')" style="left:51%;top:1%"><div class="folder-icon"><svg viewBox="0 0 56 48" xmlns="http://www.w3.org/2000/svg"><path d="M2 12C2 10.9 2.9 10 4 10H20L24 4H52C53.1 4 54 4.9 54 6V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V12Z" fill="#c8960a"/><path d="M2 16H54V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V16Z" fill="#f0c628"/><path d="M2 16H54V20H2V16Z" fill="#f5d44a" opacity="0.6"/></svg></div><span class="folder-label">CONTACT</span></a>
-<a class="folder folder--mood" href="#" data-page="mood" onclick="event.preventDefault();window.open('https://moodapp2026.netlify.app/','_blank')" style="right:25%;top:10%"><div class="folder-icon"><svg viewBox="0 0 56 48" xmlns="http://www.w3.org/2000/svg"><path d="M2 12C2 10.9 2.9 10 4 10H20L24 4H52C53.1 4 54 4.9 54 6V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V12Z" fill="#c8960a"/><path d="M2 16H54V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V16Z" fill="#f0c628"/><path d="M2 16H54V20H2V16Z" fill="#f5d44a" opacity="0.6"/></svg></div><span class="folder-label">MOOD_app.zip</span></a>
-<a class="folder folder--archief" href="#" data-page="archief" onclick="event.preventDefault();openFolder(this,'archief')" style="right:35%;top:31%"><div class="folder-icon"><svg viewBox="0 0 56 48" xmlns="http://www.w3.org/2000/svg"><path d="M2 12C2 10.9 2.9 10 4 10H20L24 4H52C53.1 4 54 4.9 54 6V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V12Z" fill="#c8960a"/><path d="M2 16H54V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V16Z" fill="#f0c628"/><path d="M2 16H54V20H2V16Z" fill="#f5d44a" opacity="0.6"/></svg></div><span class="folder-label">ARCHIEF</span></a>
-<a class="folder folder--masterclasses" href="#" data-page="masterclasses" onclick="event.preventDefault();window.location.href='masterclasses.html'" style="left:15%;top:40%"><div class="folder-icon"><svg viewBox="0 0 56 48" xmlns="http://www.w3.org/2000/svg"><path d="M2 12C2 10.9 2.9 10 4 10H20L24 4H52C53.1 4 54 4.9 54 6V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V12Z" fill="#c8960a"/><path d="M2 16H54V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V16Z" fill="#f0c628"/><path d="M2 16H54V20H2V16Z" fill="#f5d44a" opacity="0.6"/></svg></div><span class="folder-label">MASTERCLASSES</span></a>
+<a class="folder folder--studio" href="studio.html" data-page="studio" onclick="event.preventDefault();openFolder(this,'studio')" style="left:37%;top:16%"><div class="folder-icon"><svg viewBox="0 0 56 48" xmlns="http://www.w3.org/2000/svg"><path d="M2 12C2 10.9 2.9 10 4 10H20L24 4H52C53.1 4 54 4.9 54 6V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V12Z" fill="#c8960a"/><path d="M2 16H54V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V16Z" fill="#f0c628"/><path d="M2 16H54V20H2V16Z" fill="#f5d44a" opacity="0.6"/></svg></div><span class="folder-label">STUDIO</span></a>
+<a class="folder folder--contact" href="contact.html" data-page="contact" onclick="event.preventDefault();openFolder(this,'contact')" style="left:51%;top:1%"><div class="folder-icon"><svg viewBox="0 0 56 48" xmlns="http://www.w3.org/2000/svg"><path d="M2 12C2 10.9 2.9 10 4 10H20L24 4H52C53.1 4 54 4.9 54 6V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V12Z" fill="#c8960a"/><path d="M2 16H54V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V16Z" fill="#f0c628"/><path d="M2 16H54V20H2V16Z" fill="#f5d44a" opacity="0.6"/></svg></div><span class="folder-label">CONTACT</span></a>
+<a class="folder folder--mood" href="https://moodapp2026.netlify.app/" rel="noopener" data-page="mood" onclick="event.preventDefault();window.open('https://moodapp2026.netlify.app/','_blank')" style="right:25%;top:10%"><div class="folder-icon"><svg viewBox="0 0 56 48" xmlns="http://www.w3.org/2000/svg"><path d="M2 12C2 10.9 2.9 10 4 10H20L24 4H52C53.1 4 54 4.9 54 6V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V12Z" fill="#c8960a"/><path d="M2 16H54V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V16Z" fill="#f0c628"/><path d="M2 16H54V20H2V16Z" fill="#f5d44a" opacity="0.6"/></svg></div><span class="folder-label">MOOD_app.zip</span></a>
+<a class="folder folder--archief" href="archief.html" data-page="archief" onclick="event.preventDefault();openFolder(this,'archief')" style="right:35%;top:18%"><div class="folder-icon"><svg viewBox="0 0 56 48" xmlns="http://www.w3.org/2000/svg"><path d="M2 12C2 10.9 2.9 10 4 10H20L24 4H52C53.1 4 54 4.9 54 6V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V12Z" fill="#c8960a"/><path d="M2 16H54V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V16Z" fill="#f0c628"/><path d="M2 16H54V20H2V16Z" fill="#f5d44a" opacity="0.6"/></svg></div><span class="folder-label" data-i18n="archief">ARCHIEF</span></a>
+<a class="folder folder--masterclasses" href="masterclasses.html" data-page="masterclasses" onclick="event.preventDefault();window.location.href='masterclasses.html'" style="left:15%;top:6%"><div class="folder-icon"><svg viewBox="0 0 56 48" xmlns="http://www.w3.org/2000/svg"><path d="M2 12C2 10.9 2.9 10 4 10H20L24 4H52C53.1 4 54 4.9 54 6V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V12Z" fill="#c8960a"/><path d="M2 16H54V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V16Z" fill="#f0c628"/><path d="M2 16H54V20H2V16Z" fill="#f5d44a" opacity="0.6"/></svg></div><span class="folder-label">MASTERCLASSES</span></a>
 </div></div>
 <script>
-var T={en:{tagline:"INDEPENDENT MUSIC STUDIO BASED IN BRUSSELS"},nl:{tagline:"ONAFHANKELIJKE MUZIEKSTUDIO IN BRUSSEL"},fr:{tagline:"STUDIO MUSICAL INDEPENDANT A BRUXELLES"}};
+var T={en:{tagline:"INDEPENDENT MUSIC STUDIO BASED IN BRUSSELS",archief:"ARCHIVE",scan:"LOAD 3D SCAN"},nl:{tagline:"ONAFHANKELIJKE MUZIEKSTUDIO IN BRUSSEL",archief:"ARCHIEF",scan:"3D-SCAN LADEN"},fr:{tagline:"STUDIO MUSICAL INDÉPENDANT À BRUXELLES",archief:"ARCHIVES",scan:"CHARGER LE SCAN 3D"}};
 var lang="en";
-function detect(){var b=(navigator.language||"en").toLowerCase();if(b.indexOf("nl")===0)return"nl";if(b.indexOf("fr")===0)return"fr";return"en"}
-function setLang(l){lang=l;var t=T[l];document.documentElement.lang=l;var els=document.querySelectorAll("[data-i18n]");for(var i=0;i<els.length;i++){var k=els[i].getAttribute("data-i18n");if(t[k]!==undefined)els[i].textContent=t[k]}var btns=document.querySelectorAll(".lang-switch button");for(var j=0;j<btns.length;j++){if(btns[j].getAttribute("data-lang")===l)btns[j].classList.add("active");else btns[j].classList.remove("active")}}
+function detect(){try{var s=localStorage.getItem("frontal-lang");if(s&&T[s])return s}catch(e){}var b=(navigator.language||"en").toLowerCase();if(b.indexOf("nl")===0)return"nl";if(b.indexOf("fr")===0)return"fr";return"en"}
+function setLang(l){lang=l;var t=T[l];document.documentElement.lang=l;try{localStorage.setItem("frontal-lang",l)}catch(e){}var els=document.querySelectorAll("[data-i18n]");for(var i=0;i<els.length;i++){var k=els[i].getAttribute("data-i18n");if(t[k]!==undefined)els[i].textContent=t[k]}var btns=document.querySelectorAll(".lang-switch button");for(var j=0;j<btns.length;j++){if(btns[j].getAttribute("data-lang")===l)btns[j].classList.add("active");else btns[j].classList.remove("active")}}
 setLang(detect());
 document.getElementById("langSwitch").addEventListener("click",function(e){if(e.target.tagName==="BUTTON")setLang(e.target.getAttribute("data-lang"))});
 var sel=null;var fs=document.querySelectorAll(".folder");for(var i=0;i<fs.length;i++){fs[i].addEventListener("click",function(e){e.preventDefault();if(sel)sel.classList.remove("selected");this.classList.add("selected");sel=this})}
