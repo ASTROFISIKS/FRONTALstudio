@@ -13,6 +13,10 @@
 <meta property="og:title" content="FRONTALstudio — Masterclasses">
 <meta property="og:description" content="Masterclasses beatmaking en mixing in FRONTAL Studio, Brussel.">
 <meta property="og:url" content="https://frontalstudio.be/masterclasses">
+<link rel="canonical" href="https://frontalstudio.be/masterclasses">
+<meta property="og:locale" content="nl_BE">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="fr_BE">
 <meta property="og:image" content="https://frontalstudio.be/beelden/og-frontalstudio.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -299,6 +303,8 @@
             color: var(--black);
         }
         
+        .form-error{font-size:0.7rem;font-weight:900;color:var(--white-pure);margin-top:1rem;min-height:1em}
+        .nav-r{display:flex;align-items:center;gap:1.4rem}.lang-sw{display:flex;gap:0.7rem}.lang-sw button{background:none;border:none;font-family:inherit;font-size:0.5rem;font-weight:900;letter-spacing:0.15em;color:var(--black);opacity:0.4;cursor:pointer;padding:0.4rem 0;transition:opacity 0.3s}.lang-sw button:hover{opacity:0.7}.lang-sw button.on{opacity:1}@media(max-width:420px){.nav-r{gap:0.9rem}.lang-sw{gap:0.5rem}}
         @media (max-width: 600px) {
             h1 {
                 font-size: 2rem;
@@ -316,24 +322,24 @@
 
 <nav class="nav">
     <a href="index.html" class="back">← FRONTALstudio</a>
-    <span class="lbl">MASTERCLASSES</span>
+    <div class="nav-r"><span class="lang-sw" role="group" aria-label="Taal / Language / Langue"><button type="button" data-lang="en">EN</button><button type="button" data-lang="nl">NL</button><button type="button" data-lang="fr">FR</button></span><span class="lbl" data-i18n="lbl">MASTERCLASSES</span></div>
 </nav>
 
 <main class="main">
     <div class="container">
         <div id="formView">
             <h1>Masterclasses</h1>
-            <p class="subtitle">BEATMAKING en MIXING</p>
-            <p class="description">Stap binnen in FRONTAL en volg hoe we samples choppen, drums bouwen en tracks vormen. Of liever je bestaande tracks naar een hoger niveau tillen, mixen klaar tot master. Geen theorie, maar een namiddag vol concrete technieken, creatieve inzichten en studio-ervaring uit de praktijk.<br><br>Astrofisiks</p>
+            <p class="subtitle" data-i18n="sub">BEATMAKING en MIXING</p>
+            <p class="description"><span data-i18n="desc">Stap binnen in FRONTAL en volg hoe we samples choppen, drums bouwen en tracks vormen. Of liever je bestaande tracks naar een hoger niveau tillen, mixen klaar tot master. Geen theorie, maar een namiddag vol concrete technieken, creatieve inzichten en studio-ervaring uit de praktijk.</span><br><br>Astrofisiks</p>
 
             <div class="sessions">
                 <div class="session">
-                    <div class="session-day">Nieuwe data</div>
-                    <div class="session-date">Volgen binnenkort</div>
-                    <div class="session-time">Beatmaking en Mixing, telkens 13:00 – 18:00</div>
-                    <div class="session-location">FRONTAL Studio, Brussels</div>
+                    <div class="session-day" data-i18n="s_day">Nieuwe data</div>
+                    <div class="session-date" data-i18n="s_date">Volgen binnenkort</div>
+                    <div class="session-time" data-i18n="s_time">Beatmaking en mixing, telkens 13:00 – 18:00</div>
+                    <div class="session-location" data-i18n="s_loc">FRONTAL Studio, Brussel</div>
                 </div>
-                <p class="description">Laat je gegevens achter. Je hoort het als eerste zodra de nieuwe data vastliggen.</p>
+                <p class="description" data-i18n="note">Laat je gegevens achter. Je hoort het als eerste zodra de nieuwe data vastliggen.</p>
             </div>
 
             <form id="masterclassForm" action="https://api.web3forms.com/submit" method="POST">
@@ -343,47 +349,48 @@
                 <input type="checkbox" name="botcheck" style="display:none">
 
                 <div class="form-group">
-                    <label>Naam</label>
-                    <input type="text" name="name" required placeholder="Je naam">
+                    <label for="f-name" data-i18n="name">Naam</label>
+                    <input id="f-name" type="text" name="name" required autocomplete="name" placeholder="Je naam" data-i18n-ph="ph_name">
                 </div>
 
                 <div class="form-group">
-                    <label>Email</label>
-                    <input type="email" name="email" required placeholder="je@email.com">
+                    <label for="f-email" data-i18n="email">Email</label>
+                    <input id="f-email" type="email" name="email" required autocomplete="email" placeholder="je@email.com" data-i18n-ph="ph_email">
                 </div>
 
                 <div class="form-group">
-                    <label>Telefoonnummer</label>
-                    <input type="tel" name="phone" placeholder="+32 xxx xxx xxx">
+                    <label for="f-phone" data-i18n="phone">Telefoonnummer</label>
+                    <input id="f-phone" type="tel" name="phone" autocomplete="tel" placeholder="+32 xxx xxx xxx">
                 </div>
 
                 <div class="form-group">
-                    <label>Welke masterclass?</label>
-                    <select name="masterclass" required>
-                        <option value="" disabled selected>Kies een masterclass</option>
-                        <option value="Interesse — Beatmaking">Beatmaking</option>
-                        <option value="Interesse — Mixing">Mixing</option>
-                        <option value="Interesse — Beatmaking en Mixing">Allebei</option>
+                    <label for="f-mc" data-i18n="which">Welke masterclass?</label>
+                    <select id="f-mc" name="masterclass" required>
+                        <option value="" disabled selected data-i18n="choose">Kies een masterclass</option>
+                        <option value="Interesse — Beatmaking" data-i18n="o_beat">Beatmaking</option>
+                        <option value="Interesse — Mixing" data-i18n="o_mix">Mixing</option>
+                        <option value="Interesse — Beatmaking en Mixing" data-i18n="o_both">Allebei</option>
                     </select>
                 </div>
 
                 <div class="form-group">
-                    <label>Opmerkingen (optioneel)</label>
-                    <textarea name="message" placeholder="Vertel iets over je achtergrond of wat je wilt leren..."></textarea>
+                    <label for="f-msg" data-i18n="rem">Opmerkingen (optioneel)</label>
+                    <textarea id="f-msg" name="message" data-i18n-ph="ph_rem" placeholder="Vertel iets over je achtergrond of wat je wilt leren..."></textarea>
                 </div>
 
-                <button type="submit" class="submit">Hou me op de hoogte</button>
+                <button type="submit" class="submit" data-i18n="submit">Hou me op de hoogte</button>
+                <p class="form-error" id="formError" role="alert"></p>
             </form>
 
             <div class="pricing">
-                <div class="pricing-label">Prijs</div>
-                <div class="pricing-value">€ 200 per persoon (cash)</div>
+                <div class="pricing-label" data-i18n="price_l">Prijs</div>
+                <div class="pricing-value" data-i18n="price">€ 200 per persoon (cash)</div>
             </div>
         </div>
 
         <div class="success" id="successView">
-            <h2>Genoteerd.</h2>
-            <p>We laten het weten zodra de nieuwe data vastliggen.</p>
+            <h2 data-i18n="ok_h">Genoteerd.</h2>
+            <p data-i18n="ok_p">We laten het weten zodra de nieuwe data vastliggen.</p>
         </div>
     </div>
 </main>
@@ -393,31 +400,130 @@ document.getElementById("masterclassForm").addEventListener("submit", function(e
     e.preventDefault();
     var form = this;
     var btn = form.querySelector("button[type='submit']");
-    var originalText = btn.textContent;
-
+    var err = document.getElementById("formError");
+    err.textContent = "";
     btn.disabled = true;
-    btn.textContent = "Verzenden...";
-
-    var data = new FormData(form);
-    fetch(form.action, { method: "POST", body: data })
+    btn.textContent = tr("sending");
+    function fout() { btn.disabled = false; btn.textContent = tr("submit"); err.textContent = tr("err"); }
+    fetch(form.action, { method: "POST", body: new FormData(form) })
         .then(function(r) { return r.json(); })
         .then(function(d) {
             if (d.success) {
                 document.getElementById("formView").style.display = "none";
                 document.getElementById("successView").style.display = "block";
                 window.scrollTo({ top: 0, behavior: "smooth" });
-            } else {
-                btn.disabled = false;
-                btn.textContent = originalText;
-                alert("Er ging iets mis bij het verzenden. Probeer opnieuw of mail rechtstreeks naar frontalstudiobxl@gmail.com");
-            }
+            } else { fout(); }
         })
-        .catch(function() {
-            btn.disabled = false;
-            btn.textContent = originalText;
-            alert("Verbindingsfout. Probeer opnieuw of mail rechtstreeks naar frontalstudiobxl@gmail.com");
-        });
+        .catch(fout);
 });
+</script>
+<script>
+/* Taal: EN/NL/FR. Teksten staan in T; elementen met data-i18n krijgen de tekst van hun sleutel. De keuze wordt onthouden over alle pagina's. */
+(function(){
+var T={
+"nl": {
+"lbl": "MASTERCLASSES",
+"sub": "BEATMAKING en MIXING",
+"desc": "Stap binnen in FRONTAL en volg hoe we samples choppen, drums bouwen en tracks vormen. Of liever je bestaande tracks naar een hoger niveau tillen, mixen klaar tot master. Geen theorie, maar een namiddag vol concrete technieken, creatieve inzichten en studio-ervaring uit de praktijk.",
+"s_day": "Nieuwe data",
+"s_date": "Volgen binnenkort",
+"s_time": "Beatmaking en mixing, telkens 13:00 – 18:00",
+"s_loc": "FRONTAL Studio, Brussel",
+"note": "Laat je gegevens achter. Je hoort het als eerste zodra de nieuwe data vastliggen.",
+"name": "Naam",
+"ph_name": "Je naam",
+"email": "Email",
+"ph_email": "je@email.com",
+"phone": "Telefoonnummer",
+"which": "Welke masterclass?",
+"choose": "Kies een masterclass",
+"o_beat": "Beatmaking",
+"o_mix": "Mixing",
+"o_both": "Allebei",
+"rem": "Opmerkingen (optioneel)",
+"ph_rem": "Vertel iets over je achtergrond of wat je wilt leren...",
+"submit": "Hou me op de hoogte",
+"sending": "Verzenden...",
+"price_l": "Prijs",
+"price": "€ 200 per persoon (cash)",
+"ok_h": "Genoteerd.",
+"ok_p": "We laten het weten zodra de nieuwe data vastliggen.",
+"err": "Er ging iets mis bij het verzenden. Probeer opnieuw of mail naar frontalstudiobxl@gmail.com."
+},
+"en": {
+"lbl": "MASTERCLASSES",
+"sub": "BEATMAKING and MIXING",
+"desc": "Step inside FRONTAL and see how we chop samples, build drums and shape tracks. Or take your own tracks to the next level, mixed and ready for mastering. No theory, just an afternoon of concrete techniques, creative insights and hands-on studio experience.",
+"s_day": "New dates",
+"s_date": "Coming soon",
+"s_time": "Beatmaking and mixing, 13:00 – 18:00",
+"s_loc": "FRONTAL Studio, Brussels",
+"note": "Leave your details and you will be the first to know once the new dates are set.",
+"name": "Name",
+"ph_name": "Your name",
+"email": "Email",
+"ph_email": "you@email.com",
+"phone": "Phone number",
+"which": "Which masterclass?",
+"choose": "Choose a masterclass",
+"o_beat": "Beatmaking",
+"o_mix": "Mixing",
+"o_both": "Both",
+"rem": "Comments (optional)",
+"ph_rem": "Tell us about your background or what you want to learn...",
+"submit": "Keep me posted",
+"sending": "Sending...",
+"price_l": "Price",
+"price": "€200 per person (cash)",
+"ok_h": "Noted.",
+"ok_p": "We will let you know as soon as the new dates are set.",
+"err": "Something went wrong. Try again or email frontalstudiobxl@gmail.com."
+},
+"fr": {
+"lbl": "MASTERCLASSES",
+"sub": "BEATMAKING et MIXAGE",
+"desc": "Entre chez FRONTAL et découvre comment on découpe des samples, construit des drums et façonne des morceaux. Ou fais passer tes propres morceaux au niveau supérieur, mixés et prêts pour le mastering. Pas de théorie, mais un après-midi de techniques concrètes, d’idées créatives et d’expérience de studio.",
+"s_day": "Nouvelles dates",
+"s_date": "Bientôt annoncées",
+"s_time": "Beatmaking et mixage, de 13:00 à 18:00",
+"s_loc": "FRONTAL Studio, Bruxelles",
+"note": "Laisse tes coordonnées : tu seras parmi les premiers informés dès que les nouvelles dates seront fixées.",
+"name": "Nom",
+"ph_name": "Ton nom",
+"email": "Email",
+"ph_email": "ton@email.com",
+"phone": "Téléphone",
+"which": "Quelle masterclass ?",
+"choose": "Choisis une masterclass",
+"o_beat": "Beatmaking",
+"o_mix": "Mixage",
+"o_both": "Les deux",
+"rem": "Remarques (facultatif)",
+"ph_rem": "Parle-nous de ton parcours ou de ce que tu veux apprendre...",
+"submit": "Tiens-moi au courant",
+"sending": "Envoi...",
+"price_l": "Prix",
+"price": "200 € par personne (en espèces)",
+"ok_h": "C’est noté.",
+"ok_p": "On te prévient dès que les nouvelles dates sont fixées.",
+"err": "Une erreur s’est produite. Réessaie ou écris à frontalstudiobxl@gmail.com."
+}
+};
+var cur='nl';
+function det(){try{var s=localStorage.getItem('frontal-lang');if(s&&T[s])return s}catch(e){}var b=(navigator.language||'en').toLowerCase();if(b.indexOf('nl')===0)return'nl';if(b.indexOf('fr')===0)return'fr';return'en'}
+window.tr=function(k){return (T[cur]&&T[cur][k]!==undefined)?T[cur][k]:(T.nl[k]!==undefined?T.nl[k]:k)};
+window.getLang=function(){return cur};
+window.setLang=function(l){if(!T[l])return;cur=l;document.documentElement.lang=l;try{localStorage.setItem('frontal-lang',l)}catch(e){}
+var q=function(s){return document.querySelectorAll(s)};
+q('[data-i18n]').forEach(function(el){el.textContent=tr(el.getAttribute('data-i18n'))});
+q('[data-i18n-html]').forEach(function(el){el.innerHTML=tr(el.getAttribute('data-i18n-html'))});
+q('[data-i18n-ph]').forEach(function(el){el.setAttribute('placeholder',tr(el.getAttribute('data-i18n-ph')))});
+q('[data-i18n-label]').forEach(function(el){el.setAttribute('label',tr(el.getAttribute('data-i18n-label')))});
+q('.lang-sw button').forEach(function(b){var on=b.getAttribute('data-lang')===l;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+document.dispatchEvent(new CustomEvent('langchange',{detail:l}))};
+document.querySelectorAll('.lang-sw button').forEach(function(b){b.addEventListener('click',function(){setLang(b.getAttribute('data-lang'))})});
+setLang(det());
+})();
 </script>
 
 </body>
