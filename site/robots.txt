@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /splat
+Disallow: /splat-studio2
+Disallow: /mood
+
+Sitemap: https://frontalstudio.be/sitemap.xml
