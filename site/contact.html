@@ -12,6 +12,10 @@
 <meta property="og:title" content="FRONTALstudio — Contact">
 <meta property="og:description" content="Neem contact op met FRONTAL Studio, Anspachlaan 77, 1000 Brussel.">
 <meta property="og:url" content="https://frontalstudio.be/contact">
+<link rel="canonical" href="https://frontalstudio.be/contact">
+<meta property="og:locale" content="nl_BE">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="fr_BE">
 <meta property="og:image" content="https://frontalstudio.be/beelden/og-frontalstudio.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -51,6 +55,8 @@ select option{background:var(--blue);color:var(--black)}
 .success{display:none;text-align:center;padding:3rem 0}
 .success h2{font-size:1.5rem;font-weight:900;letter-spacing:-0.05em;color:var(--white-pure);margin-bottom:0.5rem}
 .success p{font-size:0.75rem;color:var(--black)}
+.form-error{font-size:0.7rem;font-weight:900;color:var(--white-pure);margin-top:1rem;min-height:1em}
+.nav-r{display:flex;align-items:center;gap:1.4rem}.lang-sw{display:flex;gap:0.7rem}.lang-sw button{background:none;border:none;font-family:inherit;font-size:0.5rem;font-weight:900;letter-spacing:0.15em;color:var(--black);opacity:0.4;cursor:pointer;padding:0.4rem 0;transition:opacity 0.3s}.lang-sw button:hover{opacity:0.7}.lang-sw button.on{opacity:1}@media(max-width:420px){.nav-r{gap:0.9rem}.lang-sw{gap:0.5rem}}
 @media(max-width:600px){h1{font-size:2rem}.info-row{flex-direction:column;gap:1.5rem}}
 </style>
 </head>
@@ -58,13 +64,13 @@ select option{background:var(--blue);color:var(--black)}
 
 <nav class="nav">
   <a href="index.html" class="back">← FRONTALstudio</a>
-  <span class="lbl">CONTACT</span>
+  <div class="nav-r"><span class="lang-sw" role="group" aria-label="Taal / Language / Langue"><button type="button" data-lang="en">EN</button><button type="button" data-lang="nl">NL</button><button type="button" data-lang="fr">FR</button></span><span class="lbl" data-i18n="lbl">CONTACT</span></div>
 </nav>
 
 <main class="main">
   <div class="container">
     <div id="formView">
-      <h1>Kom in contact</h1>
+      <h1 data-i18n="h1">Kom in contact</h1>
 
       <form id="contactForm" action="https://api.web3forms.com/submit" method="POST">
         <input type="hidden" name="access_key" value="daa76dc8-ff10-4465-8014-1fcecd9fa16d">
@@ -73,54 +79,55 @@ select option{background:var(--blue);color:var(--black)}
         <input type="checkbox" name="botcheck" style="display:none">
 
         <div class="form-group">
-          <label>Naam</label>
-          <input type="text" name="name" required="" placeholder="Je naam">
+          <label for="f-name" data-i18n="name">Naam</label>
+          <input id="f-name" type="text" name="name" required autocomplete="name" placeholder="Je naam" data-i18n-ph="ph_name">
         </div>
         <div class="form-group">
-          <label>Email</label>
-          <input type="email" name="email" required="" placeholder="je@email.com">
+          <label for="f-email" data-i18n="email">Email</label>
+          <input id="f-email" type="email" name="email" required autocomplete="email" placeholder="je@email.com" data-i18n-ph="ph_email">
         </div>
         <div class="form-group">
-          <label>Specifiek *</label>
-          <select name="service">
-            <option value="" disabled="" selected="">Kies een optie</option>
-            <option value="Recording sessie">Recording sessie</option>
-            <option value="Mixing">Mixing</option>
-            <option value="Studio huur (zelfstandig)">Studio huur (zelfstandig)</option>
-            <option value="Workshop / masterclass">Workshop / masterclass</option>
-            <option value="1-op-1 mentoring">1-op-1 mentoring</option>
-            <option value="Anders">Anders</option>
+          <label for="f-service" data-i18n="spec">Specifiek *</label>
+          <select id="f-service" name="service" required>
+            <option value="" disabled selected data-i18n="choose">Kies een optie</option>
+            <option value="Recording sessie" data-i18n="o1">Recording sessie</option>
+            <option value="Mixing" data-i18n="o2">Mixing</option>
+            <option value="Studio huur (zelfstandig)" data-i18n="o3">Studio huur (zelfstandig)</option>
+            <option value="Workshop / masterclass" data-i18n="o4">Workshop / masterclass</option>
+            <option value="1-op-1 mentoring" data-i18n="o5">1-op-1 mentoring</option>
+            <option value="Anders" data-i18n="o6">Anders</option>
           </select>
         </div>
         <div class="form-group">
-          <label>Bericht</label>
-          <textarea name="message" required="" placeholder=""></textarea>
+          <label for="f-msg" data-i18n="msg">Bericht</label>
+          <textarea id="f-msg" name="message" required></textarea>
         </div>
 
-        <button type="submit" class="submit">Verstuur</button>
+        <button type="submit" class="submit" data-i18n="send">Verstuur</button>
+        <p class="form-error" id="formError" role="alert"></p>
       </form>
 
       <div class="info">
         <div class="info-row">
           <div class="info-block">
-            <div class="info-label">Email</div>
+            <div class="info-label" data-i18n="i_email">Email</div>
             <div class="info-value large"><a href="mailto:frontalstudiobxl@gmail.com">frontalstudiobxl@gmail.com</a></div>
           </div>
           <div class="info-block">
-            <div class="info-label">Locatie</div>
-            <div class="info-value">Anspachlaan 77<br>1000 Brussel</div>
+            <div class="info-label" data-i18n="i_loc">Locatie</div>
+            <div class="info-value" data-i18n-html="addr">Anspachlaan 77<br>1000 Brussel</div>
           </div>
           <div class="info-block">
-            <div class="info-label">Socials</div>
-            <div class="info-value"><a href="https://instagram.com/frontalstudio" target="_blank">Instagram</a></div>
+            <div class="info-label" data-i18n="i_soc">Socials</div>
+            <div class="info-value"><a href="https://instagram.com/frontalstudio" target="_blank" rel="noopener">Instagram</a></div>
           </div>
         </div>
       </div>
     </div>
 
     <div class="success" id="successView">
-      <h2>Verstuurd.</h2>
-      <p>We nemen zo snel mogelijk contact op.</p>
+      <h2 data-i18n="ok_h">Verstuurd.</h2>
+      <p data-i18n="ok_p">We nemen zo snel mogelijk contact op.</p>
     </div>
   </div>
 </main>
@@ -129,16 +136,121 @@ select option{background:var(--blue);color:var(--black)}
 document.getElementById("contactForm").addEventListener("submit", function(e) {
   e.preventDefault();
   var form = this;
-  var data = new FormData(form);
-  fetch(form.action, {method:"POST", body:data})
+  var btn = form.querySelector("button[type='submit']");
+  var err = document.getElementById("formError");
+  err.textContent = "";
+  btn.disabled = true;
+  btn.textContent = tr("sending");
+  function fout() { btn.disabled = false; btn.textContent = tr("send"); err.textContent = tr("err"); }
+  fetch(form.action, {method:"POST", body:new FormData(form)})
     .then(function(r){ return r.json(); })
     .then(function(d) {
       if (d.success) {
         document.getElementById("formView").style.display = "none";
         document.getElementById("successView").style.display = "block";
-      }
-    });
+      } else { fout(); }
+    })
+    .catch(fout);
 });
+</script>
+<script>
+/* Taal: EN/NL/FR. Teksten staan in T; elementen met data-i18n krijgen de tekst van hun sleutel. De keuze wordt onthouden over alle pagina's. */
+(function(){
+var T={
+"nl": {
+"lbl": "CONTACT",
+"h1": "Kom in contact",
+"name": "Naam",
+"ph_name": "Je naam",
+"email": "Email",
+"ph_email": "je@email.com",
+"spec": "Specifiek *",
+"choose": "Kies een optie",
+"o1": "Recording sessie",
+"o2": "Mixing",
+"o3": "Studio huur (zelfstandig)",
+"o4": "Workshop / masterclass",
+"o5": "1-op-1 mentoring",
+"o6": "Anders",
+"msg": "Bericht",
+"send": "Verstuur",
+"sending": "Verzenden...",
+"i_email": "Email",
+"i_loc": "Locatie",
+"addr": "Anspachlaan 77<br>1000 Brussel",
+"i_soc": "Socials",
+"ok_h": "Verstuurd.",
+"ok_p": "We nemen zo snel mogelijk contact op.",
+"err": "Er ging iets mis. Probeer opnieuw of mail naar frontalstudiobxl@gmail.com."
+},
+"en": {
+"lbl": "CONTACT",
+"h1": "Get in touch",
+"name": "Name",
+"ph_name": "Your name",
+"email": "Email",
+"ph_email": "you@email.com",
+"spec": "Type of request *",
+"choose": "Choose an option",
+"o1": "Recording session",
+"o2": "Mixing",
+"o3": "Studio rental (self-operated)",
+"o4": "Workshop / masterclass",
+"o5": "1-on-1 mentoring",
+"o6": "Other",
+"msg": "Message",
+"send": "Send",
+"sending": "Sending...",
+"i_email": "Email",
+"i_loc": "Location",
+"addr": "Anspachlaan 77<br>1000 Brussels",
+"i_soc": "Socials",
+"ok_h": "Sent.",
+"ok_p": "We will get back to you as soon as possible.",
+"err": "Something went wrong. Try again or email frontalstudiobxl@gmail.com."
+},
+"fr": {
+"lbl": "CONTACT",
+"h1": "Prendre contact",
+"name": "Nom",
+"ph_name": "Ton nom",
+"email": "Email",
+"ph_email": "ton@email.com",
+"spec": "Ta demande *",
+"choose": "Choisis une option",
+"o1": "Session d’enregistrement",
+"o2": "Mixage",
+"o3": "Location du studio (en autonomie)",
+"o4": "Atelier / masterclass",
+"o5": "Mentorat individuel",
+"o6": "Autre",
+"msg": "Message",
+"send": "Envoyer",
+"sending": "Envoi...",
+"i_email": "Email",
+"i_loc": "Adresse",
+"addr": "Boulevard Anspach 77<br>1000 Bruxelles",
+"i_soc": "Réseaux",
+"ok_h": "Envoyé.",
+"ok_p": "On te répond au plus vite.",
+"err": "Une erreur s’est produite. Réessaie ou écris à frontalstudiobxl@gmail.com."
+}
+};
+var cur='nl';
+function det(){try{var s=localStorage.getItem('frontal-lang');if(s&&T[s])return s}catch(e){}var b=(navigator.language||'en').toLowerCase();if(b.indexOf('nl')===0)return'nl';if(b.indexOf('fr')===0)return'fr';return'en'}
+window.tr=function(k){return (T[cur]&&T[cur][k]!==undefined)?T[cur][k]:(T.nl[k]!==undefined?T.nl[k]:k)};
+window.getLang=function(){return cur};
+window.setLang=function(l){if(!T[l])return;cur=l;document.documentElement.lang=l;try{localStorage.setItem('frontal-lang',l)}catch(e){}
+var q=function(s){return document.querySelectorAll(s)};
+q('[data-i18n]').forEach(function(el){el.textContent=tr(el.getAttribute('data-i18n'))});
+q('[data-i18n-html]').forEach(function(el){el.innerHTML=tr(el.getAttribute('data-i18n-html'))});
+q('[data-i18n-ph]').forEach(function(el){el.setAttribute('placeholder',tr(el.getAttribute('data-i18n-ph')))});
+q('[data-i18n-label]').forEach(function(el){el.setAttribute('label',tr(el.getAttribute('data-i18n-label')))});
+q('.lang-sw button').forEach(function(b){var on=b.getAttribute('data-lang')===l;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+document.dispatchEvent(new CustomEvent('langchange',{detail:l}))};
+document.querySelectorAll('.lang-sw button').forEach(function(b){b.addEventListener('click',function(){setLang(b.getAttribute('data-lang'))})});
+setLang(det());
+})();
 </script>
 
 
