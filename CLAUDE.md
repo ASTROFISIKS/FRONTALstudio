@@ -21,7 +21,7 @@ Je werkt aan de website van FRONTAL Studio, een VZW en onafhankelijke muziekstud
 
 | Bestand | Wat | Let op |
 |---|---|---|
-| `index.html` | Homepage: blauw paneel met 3D-scan (iframe `splat.html`, via `data-src`: op desktop geladen na de pagina, op gsm pas na een tik op 3D-SCAN LADEN), titel, tagline EN/NL/FR, "bureaublad" met mappen STUDIO, CONTACT, MOOD_app.zip, ARCHIEF, MASTERCLASSES | Mapposities staan inline (`style="left:37%;top:16%"`). MOOD_app.zip opent https://moodapp2026.netlify.app/ |
+| `index.html` | Homepage: blauw paneel met 3D-scan (iframe `splat.html`, via `data-src`: laadt automatisch op desktop en gsm, net nadat de rest van de pagina geladen is), titel, tagline EN/NL/FR, "bureaublad" met mappen STUDIO, CONTACT, MOOD_app.zip, ARCHIEF, MASTERCLASSES | Mapposities staan inline (`style="left:37%;top:16%"`). MOOD_app.zip opent https://moodapp2026.netlify.app/ |
 | `studio.html` | 3D-scan Studio 1 (`splat.html`) + gear Studio 1, 3D-scan Studio 2 (`splat-studio2.html`) + gear Studio 2, EN/NL/FR | Gear staat als `<span>`-lijst in `.gear-items`. Studio 2 is van Michiel |
 | `archief.html` | Diagonale artiestenlijst; klik = releases met covers | 8,3 MB door base64-covers. Nooit volledig inlezen. Gebruik `/archief-release` |
 | `contact.html` | Formulier via Web3Forms → frontalstudiobxl@gmail.com, mail, Instagram | Blauwe achtergrond |
