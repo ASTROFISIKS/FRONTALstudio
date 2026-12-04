@@ -27,7 +27,7 @@ Je werkt aan de website van FRONTAL Studio, een VZW en onafhankelijke muziekstud
 | `contact.html` | Formulier via Web3Forms → frontalstudiobxl@gmail.com, mail, Instagram | Blauwe achtergrond |
 | `masterclasses.html` | Beatmaking/Mixing-sessies, €200 cash, formulier via Web3Forms | Data staan in de sessieblokken én in de `<select>` |
 | `mood.html` | FRONTAL Mood Radio (NTS-streams) | Live op /mood maar nergens gelinkt |
-| `splat.html`, `splat-studio2.html` | SuperSplat-viewer (PlayCanvas, v1.18.4, 2,7 MB) met camerapad en instellingen erin. Laadt de scan uit `3d/studio-1.sog` / `3d/studio-2.sog` | Nooit volledig lezen. Scan vervangen = enkel het `.sog`-bestand vervangen (onder 25 MB). Lichter maken: `npx @playcanvas/splat-transform -g cpu <in.sog> -H 0 -F 40% <uit.sog>` |
+| `splat.html`, `splat-studio2.html` | SuperSplat-viewer (PlayCanvas, v1.18.4, 2,7 MB) met camerapad en instellingen erin. Laadt de scan uit `3d/studio-1.sog` / `3d/studio-2.sog` | Nooit volledig lezen. Scan vervangen = enkel het `.sog`-bestand vervangen (onder 25 MB). Lichter maken: `npx @playcanvas/splat-transform <in.sog> -F 40% <uit.sog>` (laat de kleurglans/SH staan; zonder GPU duurt de SH-stap lang) |
 
 ## Hulpmiddelen in deze repo
 
@@ -101,7 +101,7 @@ Staat er iets kapot online: in GitHub Desktop → *History* → rechtsklik op de
 
 ## Stand van zaken (3 december 2026)
 
-Opgelost: 3D-scans van 58/60 MB naar 14/15 MB (40% van de punten, apart .sog-bestand in `site/3d/`, zelfde viewer en camerapad), alle pagina's drietalig met taalschakelaar, mappen op de homepage hoger (labels altijd zichtbaar), echte links in de mappen, 404-pagina (`site/404.html`), `robots.txt` en `sitemap.xml`, canonical-links, labels gekoppeld aan formuliervelden, foutmelding bij formulieren, terugknop contact, verlopen masterclass-data (pagina is nu een interesselijst tot er nieuwe data zijn), navigatiebalk archief, favicon + meta description + Open Graph op alle pagina's (`site/beelden/`), `lang="nl"`, homepage-scan niet meer automatisch op gsm, tweede studioscan `loading="lazy"`, oude bestanden verwijderd.
+Opgelost: 3D-scans van 58/60 MB naar 17,5/19 MB (40% van de punten, kleurglans (SH) behouden, apart .sog-bestand in `site/3d/`, zelfde viewer en camerapad), alle pagina's drietalig met taalschakelaar, mappen op de homepage hoger (labels altijd zichtbaar), echte links in de mappen, 404-pagina (`site/404.html`), `robots.txt` en `sitemap.xml`, canonical-links, labels gekoppeld aan formuliervelden, foutmelding bij formulieren, terugknop contact, verlopen masterclass-data (pagina is nu een interesselijst tot er nieuwe data zijn), navigatiebalk archief, favicon + meta description + Open Graph op alle pagina's (`site/beelden/`), `lang="nl"`, homepage-scan niet meer automatisch op gsm, tweede studioscan `loading="lazy"`, oude bestanden verwijderd.
 
 Nog open:
 - Masterclasses: nieuwe data invullen zodra ze er zijn (sessieblok + `<select>`).
