@@ -3,5 +3,29 @@
   "outputDirectory": "site",
   "framework": null,
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "frontalstudio.vercel.app"
+        }
+      ],
+      "destination": "https://frontalstudio.be/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "frontalstudio-frontal-studio.vercel.app"
+        }
+      ],
+      "destination": "https://frontalstudio.be/:path*",
+      "permanent": true
+    }
+  ]
 }
