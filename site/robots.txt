@@ -3,5 +3,6 @@ Allow: /
 Disallow: /splat
 Disallow: /splat-studio2
 Disallow: /mood
+Disallow: /3d/
 
 Sitemap: https://frontalstudio.be/sitemap.xml
