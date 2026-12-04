@@ -99,6 +99,19 @@ Staat er iets kapot online: in GitHub Desktop → *History* → rechtsklik op de
 - Covers: JPEG, 600×600 px, liefst onder 100 KB.
 - Gebruik `/archief-release`; die beschrijft de veilige werkwijze.
 
+## Oorspronkelijke 3D-scans terugzetten
+
+Op 4 december 2026 zijn de scans vervangen door lichtere versies (17,5/19 MB in `site/3d/`, 40% van de punten). De oorspronkelijke versie (58/60 MB, scan als base64 in `splat.html` en `splat-studio2.html`) is bewaard onder de git-tag `origineel-3d-scans`. Vraagt Lenz om de oorspronkelijke scan terug te zetten:
+
+```bash
+git checkout origineel-3d-scans -- site/splat.html site/splat-studio2.html site/index.html
+git rm -r --cached site/3d && rm -rf site/3d
+```
+
+- Dat zet ook de knop "3D-SCAN LADEN" op gsm terug in `site/index.html` (met 58 MB is automatisch laden op gsm te zwaar). Wil Lenz automatisch laden houden, zet dan alleen `splat.html` en `splat-studio2.html` terug en laat `index.html` staan; zeg hem dat het op gsm traag wordt.
+- Let op: `index.html` van de tag is ouder dan latere wijzigingen. Controleer met `git diff origineel-3d-scans HEAD -- site/index.html` of er sindsdien andere wijzigingen in staan en neem die mee.
+- Daarna `/controle`, committen ("3D-scans: oorspronkelijke versie teruggezet") en pushen. De oorspronkelijke bronbestanden (.sog) heeft ook Paulo.
+
 ## Stand van zaken (3 december 2026)
 
 Opgelost: 3D-scans van 58/60 MB naar 17,5/19 MB (40% van de punten, kleurglans (SH) behouden, apart .sog-bestand in `site/3d/`, zelfde viewer en camerapad), alle pagina's drietalig met taalschakelaar, mappen op de homepage hoger (labels altijd zichtbaar), echte links in de mappen, 404-pagina (`site/404.html`), `robots.txt` en `sitemap.xml`, canonical-links, labels gekoppeld aan formuliervelden, foutmelding bij formulieren, terugknop contact, verlopen masterclass-data (pagina is nu een interesselijst tot er nieuwe data zijn), navigatiebalk archief, favicon + meta description + Open Graph op alle pagina's (`site/beelden/`), `lang="nl"`, homepage-scan niet meer automatisch op gsm, tweede studioscan `loading="lazy"`, oude bestanden verwijderd.
