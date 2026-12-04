@@ -101,15 +101,16 @@ Staat er iets kapot online: in GitHub Desktop → *History* → rechtsklik op de
 
 ## Oorspronkelijke 3D-scans terugzetten
 
-Op 4 december 2026 zijn de scans vervangen door lichtere versies (17,5/19 MB in `site/3d/`, 40% van de punten). De oorspronkelijke versie (58/60 MB, scan als base64 in `splat.html` en `splat-studio2.html`) is bewaard onder de git-tag `origineel-3d-scans`. Vraagt Lenz om de oorspronkelijke scan terug te zetten:
+Op 4 december 2026 zijn de scans vervangen door lichtere versies (17,5/19 MB in `site/3d/`, 40% van de punten). De oorspronkelijke versie (58/60 MB, scan als base64 in `splat.html` en `splat-studio2.html`) is bewaard op de branch `backup/origineel-3d-scans` (op GitHub; lokaal ook als tag `origineel-3d-scans`). Die branch nooit verwijderen of mergen. Vraagt Lenz om de oorspronkelijke scan terug te zetten:
 
 ```bash
-git checkout origineel-3d-scans -- site/splat.html site/splat-studio2.html site/index.html
+git fetch origin
+git checkout origin/backup/origineel-3d-scans -- site/splat.html site/splat-studio2.html site/index.html
 git rm -r --cached site/3d && rm -rf site/3d
 ```
 
 - Dat zet ook de knop "3D-SCAN LADEN" op gsm terug in `site/index.html` (met 58 MB is automatisch laden op gsm te zwaar). Wil Lenz automatisch laden houden, zet dan alleen `splat.html` en `splat-studio2.html` terug en laat `index.html` staan; zeg hem dat het op gsm traag wordt.
-- Let op: `index.html` van de tag is ouder dan latere wijzigingen. Controleer met `git diff origineel-3d-scans HEAD -- site/index.html` of er sindsdien andere wijzigingen in staan en neem die mee.
+- Let op: `index.html` van de tag is ouder dan latere wijzigingen. Controleer met `git diff origin/backup/origineel-3d-scans HEAD -- site/index.html` of er sindsdien andere wijzigingen in staan en neem die mee.
 - Daarna `/controle`, committen ("3D-scans: oorspronkelijke versie teruggezet") en pushen. De oorspronkelijke bronbestanden (.sog) heeft ook Paulo.
 
 ## Stand van zaken (3 december 2026)
