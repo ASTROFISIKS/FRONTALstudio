@@ -13,6 +13,10 @@
 <meta property="og:title" content="FRONTALstudio — Archief">
 <meta property="og:description" content="Artiesten en releases die in FRONTAL Studio gemaakt werden.">
 <meta property="og:url" content="https://frontalstudio.be/archief">
+<link rel="canonical" href="https://frontalstudio.be/archief">
+<meta property="og:locale" content="nl_BE">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="fr_BE">
 <meta property="og:image" content="https://frontalstudio.be/beelden/og-frontalstudio.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -173,7 +177,7 @@
   .cover-wrap {
     width: 190px;
     height: 190px;
-    border-radius: 3px;
+    border-radius: 0;
     overflow: hidden;
     margin-bottom: 10px;
     background: rgba(255,255,255,0.03);
@@ -254,12 +258,13 @@
   .nav .back:hover { opacity:0.6; }
   .nav .lbl { font-size:0.5rem; font-weight:900; letter-spacing:0.2em; text-transform:uppercase; color:var(--white); }
   .archive-canvas { padding-top: calc(7vh + 3.5rem); }
+  .nav-r{display:flex;align-items:center;gap:1.4rem}.lang-sw{display:flex;gap:0.7rem}.lang-sw button{background:none;border:none;font-family:inherit;font-size:0.5rem;font-weight:900;letter-spacing:0.15em;color:var(--white);opacity:0.4;cursor:pointer;padding:0.4rem 0;transition:opacity 0.3s}.lang-sw button:hover{opacity:0.7}.lang-sw button.on{opacity:1}@media(max-width:420px){.nav-r{gap:0.9rem}.lang-sw{gap:0.5rem}}
   @media (max-width: 768px) { .nav { padding:1rem 1.5rem; } }
 </style>
 </head>
 <body>
 <div class="diag-line"></div>
-<nav class="nav"><a href="index.html" class="back">← FRONTALstudio</a><span class="lbl">ARCHIEF</span></nav>
+<nav class="nav"><a href="index.html" class="back">← FRONTALstudio</a><div class="nav-r"><span class="lang-sw" role="group" aria-label="Taal / Language / Langue"><button type="button" data-lang="en">EN</button><button type="button" data-lang="nl">NL</button><button type="button" data-lang="fr">FR</button></span><span class="lbl" data-i18n="lbl">ARCHIEF</span></div></nav>
 <div class="archive-canvas" id="canvas">
 <div class="artist-row" style="--i:0;--n:35"><button class="artist-btn" data-name="Absolem" onclick="selectArtist(this)">Absolem</button></div>
 <div class="artist-row" style="--i:1;--n:35"><button class="artist-btn" data-name="Alex Deforce" onclick="selectArtist(this)">Alex Deforce</button></div>
@@ -436,7 +441,7 @@ function selectArtist(btn) {
 
   var h = '<div class="detail-header">';
   h += '<div class="detail-name">' + name + '</div>';
-  h += '<div class="detail-count">' + rels.length + ' release' + (rels.length!==1?'s':'') + '</div>';
+  h += '<div class="detail-count" data-n="' + rels.length + '">' + rels.length + ' ' + tr(rels.length!==1?'rn':'r1') + '</div>';
   h += '</div>';
   h += '<div class="detail-line"></div>';
   h += '<div class="releases">';
@@ -497,6 +502,45 @@ function closePanel() {
 
 
 
+</script>
+<script>
+/* Taal: EN/NL/FR. Teksten staan in T; elementen met data-i18n krijgen de tekst van hun sleutel. De keuze wordt onthouden over alle pagina's. */
+(function(){
+var T={
+"nl": {
+"lbl": "ARCHIEF",
+"r1": "release",
+"rn": "releases"
+},
+"en": {
+"lbl": "ARCHIVE",
+"r1": "release",
+"rn": "releases"
+},
+"fr": {
+"lbl": "ARCHIVES",
+"r1": "sortie",
+"rn": "sorties"
+}
+};
+var cur='nl';
+function det(){try{var s=localStorage.getItem('frontal-lang');if(s&&T[s])return s}catch(e){}var b=(navigator.language||'en').toLowerCase();if(b.indexOf('nl')===0)return'nl';if(b.indexOf('fr')===0)return'fr';return'en'}
+window.tr=function(k){return (T[cur]&&T[cur][k]!==undefined)?T[cur][k]:(T.nl[k]!==undefined?T.nl[k]:k)};
+window.getLang=function(){return cur};
+window.setLang=function(l){if(!T[l])return;cur=l;document.documentElement.lang=l;try{localStorage.setItem('frontal-lang',l)}catch(e){}
+var q=function(s){return document.querySelectorAll(s)};
+q('[data-i18n]').forEach(function(el){el.textContent=tr(el.getAttribute('data-i18n'))});
+q('[data-i18n-html]').forEach(function(el){el.innerHTML=tr(el.getAttribute('data-i18n-html'))});
+q('[data-i18n-ph]').forEach(function(el){el.setAttribute('placeholder',tr(el.getAttribute('data-i18n-ph')))});
+q('[data-i18n-label]').forEach(function(el){el.setAttribute('label',tr(el.getAttribute('data-i18n-label')))});
+q('.lang-sw button').forEach(function(b){var on=b.getAttribute('data-lang')===l;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+document.dispatchEvent(new CustomEvent('langchange',{detail:l}))};
+document.querySelectorAll('.lang-sw button').forEach(function(b){b.addEventListener('click',function(){setLang(b.getAttribute('data-lang'))})});
+setLang(det());
+})();
+</script>
+<script>
+document.addEventListener('langchange',function(){document.querySelectorAll('.detail-count').forEach(function(el){var n=+el.getAttribute('data-n');el.textContent=n+' '+tr(n!==1?'rn':'r1')})});
 </script>
 </body>
 </html>
