@@ -50,7 +50,7 @@ Dit is de stijl die Paulo bouwde. Hou je eraan. Wil Lenz bewust iets veranderen 
 - Titels: weight 900, letter-spacing -0.09em. Kleine labels: hoofdletters, 0.5–0.55rem, letter-spacing 0.15–0.2em.
 - Vormen: `border-radius:0`, geen schaduwen, geen gradients, geen emoji, geen icon-libraries, geen stockfoto's.
 - Kleurschema per pagina: homepage en studio = zwarte achtergrond. Contact en masterclasses = blauwe achtergrond, zwarte labels, witte titels. Archief = blauw met wit.
-- Taal: Nederlands is de basis. Homepage en studio zijn drietalig (EN/NL/FR); wijzig je daar tekst, wijzig dan alle drie de talen of vraag om de vertaling.
+- Taal: Nederlands is de basis, maar **elke pagina is drietalig (EN/NL/FR)**. Elke pagina heeft onderaan een `<script>` met een object `T` ({nl:{…},en:{…},fr:{…}}); elementen met `data-i18n="sleutel"` (tekst), `data-i18n-html` (tekst met `<br>`), `data-i18n-ph` (placeholder) krijgen hun tekst daaruit. Nieuwe of gewijzigde tekst: altijd in alle drie de talen in `T`, of vraag Lenz om de vertaling. De taalkeuze wordt onthouden in `localStorage` (`frontal-lang`) over alle pagina's heen. De homepage heeft haar eigen kleinere `T` in het script. Waarden van formulier-opties (`value=`) blijven Nederlands, zodat de mails eenduidig binnenkomen; alleen de zichtbare tekst wordt vertaald.
 - Toon: kort, direct, zonder marketingtaal.
 
 ## Werkverdeling met GitHub Desktop
@@ -101,7 +101,7 @@ Staat er iets kapot online: in GitHub Desktop → *History* → rechtsklik op de
 
 ## Stand van zaken (3 december 2026)
 
-Opgelost: terugknop contact, verlopen masterclass-data (pagina is nu een interesselijst tot er nieuwe data zijn), navigatiebalk archief, favicon + meta description + Open Graph op alle pagina's (`site/beelden/`), `lang="nl"`, homepage-scan niet meer automatisch op gsm, tweede studioscan `loading="lazy"`, oude bestanden verwijderd.
+Opgelost: alle pagina's drietalig met taalschakelaar, mappen op de homepage hoger (labels altijd zichtbaar), echte links in de mappen, 404-pagina (`site/404.html`), `robots.txt` en `sitemap.xml`, canonical-links, labels gekoppeld aan formuliervelden, foutmelding bij formulieren, terugknop contact, verlopen masterclass-data (pagina is nu een interesselijst tot er nieuwe data zijn), navigatiebalk archief, favicon + meta description + Open Graph op alle pagina's (`site/beelden/`), `lang="nl"`, homepage-scan niet meer automatisch op gsm, tweede studioscan `loading="lazy"`, oude bestanden verwijderd.
 
 Nog open:
 - Masterclasses: nieuwe data invullen zodra ze er zijn (sessieblok + `<select>`).
