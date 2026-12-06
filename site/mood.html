@@ -17,7 +17,7 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
     width: 100%; height: 100%;
-    background: #ffffff;
+    background: #4368fb url('beelden/mood-bg.jpg') center / cover no-repeat;
     overflow: hidden;
     font-family: 'Nimbus Sans', 'Helvetica Neue', Arial, sans-serif;
     -webkit-tap-highlight-color: transparent;
@@ -75,7 +75,7 @@
   }
   #overlay {
     position: fixed; inset: 0;
-    background: #ffffff;
+    background: #4368fb url('beelden/mood-bg.jpg') center / cover no-repeat;
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
     z-index: 100; cursor: pointer;
@@ -87,13 +87,14 @@
     letter-spacing: 0.22em;
     text-align: center;
   }
-  #overlay .welcome {
-    color: rgba(0, 0, 0, 0.9);
-    font-size: 20px;
-    margin-bottom: 14px;
+  #overlay .logo {
+    width: min(74vw, 780px);
+    height: auto;
+    margin-bottom: 22px;
+    pointer-events: none;
   }
   #overlay .tagline {
-    color: rgba(0, 0, 0, 0.6);
+    color: rgba(10, 10, 10, 0.78);
     font-size: 13px;
     max-width: 80vw;
   }
@@ -261,7 +262,7 @@
     </div>
   </div>
   <div id="overlay">
-    <div class="welcome">Mood app</div>
+    <img class="logo" src="beelden/mood-logo.png" alt="Frontal Mood Radio">
     <div class="tagline">click, flow and sync your vibe with music.</div>
   </div>
 
