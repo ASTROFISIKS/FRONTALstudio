@@ -4,15 +4,25 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>FRONTAL Mood Radio</title>
-<link rel="canonical" href="https://transcendent-piroshki-51a0f4.netlify.app/" />
-<meta property="og:url" content="https://transcendent-piroshki-51a0f4.netlify.app/" />
+<meta name="description" content="Click, flow and sync your vibe with music. FRONTAL Mood Radio: sleep je cursor door ANGRY, HAPPY, SAD en ZEN en de muziek verandert mee." />
+<meta name="theme-color" content="#4368fb" />
+<link rel="icon" href="beelden/favicon-48.png" sizes="48x48" type="image/png" />
+<link rel="icon" href="beelden/favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="apple-touch-icon" href="beelden/apple-touch-icon.png" />
+<link rel="canonical" href="https://frontalstudio.be/mood" />
+<meta property="og:site_name" content="FRONTALstudio" />
+<meta property="og:url" content="https://frontalstudio.be/mood" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="FRONTAL Mood Radio" />
 <meta property="og:description" content="Click, flow and sync your vibe with music." />
+<meta property="og:image" content="https://frontalstudio.be/beelden/og-mood.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Frontal Mood Radio" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:url" content="https://transcendent-piroshki-51a0f4.netlify.app/" />
 <meta name="twitter:title" content="FRONTAL Mood Radio" />
 <meta name="twitter:description" content="Click, flow and sync your vibe with music." />
+<meta name="twitter:image" content="https://frontalstudio.be/beelden/og-mood.jpg" />
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
@@ -103,6 +113,14 @@
     50%      { transform: scale(1.05); }
   }
   #overlay.hidden { display: none; }
+
+  #backlink {
+    position: fixed; z-index: 10; left: 22px; bottom: max(16px, env(safe-area-inset-bottom));
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none;
+    color: rgba(10,14,40,0.62); transition: color 200ms;
+  }
+  #backlink:hover { color: rgba(10,14,40,1); }
+  @media (max-width: 700px) { #backlink { left: 50%; transform: translateX(-50%); } }
 
   /* ---- Instellingenpaneel: verborgen voor bezoekers (alleen met ?admin in de URL) ---- */
   html:not(.admin) #settingsBtn, html:not(.admin) #settings { display: none !important; }
@@ -295,6 +313,7 @@
     <div class="tagline">click, flow and sync your vibe with music.</div>
   </div>
 
+  <a id="backlink" href="/">← frontalstudio.be</a>
   <img id="brand" src="beelden/mood-logo.png" alt="Frontal Mood Radio" draggable="false">
   <button id="settingsBtn" title="Settings">⚙</button>
   <div id="settings">
@@ -588,11 +607,38 @@
     return [wr / ws, wg / ws, wb / ws];
   }
   function sameOrigin(u) { try { return new URL(u, location.href).origin === location.origin; } catch (_) { return false; } }
-  const REAL_ANALYSIS = STREAMS.every(s => s.cors === true || sameOrigin(s.url));
+  let REAL_ANALYSIS = STREAMS.every(s => s.cors === true || sameOrigin(s.url));
+  document.documentElement.dataset.analysis = REAL_ANALYSIS ? 'real' : 'simulated';
+
+  /* Same-origin proxy (/nts/<id> via vercel.json): dan mag de browser de audio wél uitlezen.
+   * We testen eerst of de proxy echt audio teruggeeft; zo niet, dan blijven we bij de gesimuleerde beat
+   * en de originele NTS-url's (een element dat al aan een AnalyserNode hangt kan geen cross-origin
+   * audio meer afspelen, dus beslissen we dit vóór er iets gestart wordt). */
+  let proxyDone = false;
+  const proxyReady = (async () => {
+    if (REAL_ANALYSIS) { proxyDone = true; return; }
+    try {
+      const ctl = new AbortController();
+      const to = setTimeout(() => ctl.abort(), 6000);
+      const r = await fetch('/nts/mixtape35', { signal: ctl.signal, cache: 'no-store' });
+      clearTimeout(to);
+      const ok = r.ok && /audio|mpeg|aac|ogg|octet/i.test(r.headers.get('content-type') || '');
+      try { ctl.abort(); } catch (_) {}
+      if (ok) {
+        for (const st of STREAMS) {
+          const m = /ntslive\.net\/([^?]+)/.exec(st.url);
+          if (m) st.url = '/nts/' + m[1];
+        }
+        REAL_ANALYSIS = true;
+        document.documentElement.dataset.analysis = 'real';
+      }
+    } catch (_) { /* geen proxy: gesimuleerde beat */ }
+    proxyDone = true;
+  })();
 
   const fx = {
     bass: 0, mids: 0, highs: 0, level: 0,
-    real: false, ctx: null, an: null, data: null,
+    real: false, silent: 0, ctx: null, an: null, data: null,
     col: [255, 198, 64],
     rings: [], lastRing: 0,
   };
@@ -636,6 +682,10 @@
       fx.an.getByteFrequencyData(fx.data);
       const d = fx.data;
       const avg = (a, b) => { let s = 0; for (let i = a; i <= b; i++) s += d[i]; return s / ((b - a + 1) * 255); };
+      let tot = 0; for (let i = 0; i < d.length; i++) tot += d[i];
+      // speelt er al een tijd muziek maar leest de analyser enkel nullen -> val terug op de gesimuleerde beat
+      if (tot === 0 && isPlaying()) { if (++fx.silent > 360) { fx.real = false; document.documentElement.dataset.analysis = 'simulated-fallback'; } }
+      else if (tot > 0) fx.silent = 0;
       // bin ≈ 86 Hz bij 44.1 kHz / fft 512
       return [
         clamp(Math.pow(avg(0, 2), 1.25) * 1.55, 0, 1),
@@ -1603,9 +1653,9 @@
         else { el.pause(); el.muted = false; }
       } catch(_) {}
     }
-    fxInit();
-    keepAwake();
-    startStream(STREAMS[0], true);
+    const go = () => { fxInit(); keepAwake(); startStream(STREAMS[0], true); };
+    if (proxyDone) go();
+    else Promise.race([proxyReady, new Promise(r => setTimeout(r, 2500))]).then(go);
     if (e && e.cancelable) e.preventDefault();
   }
   overlay.addEventListener('click', beginListening);

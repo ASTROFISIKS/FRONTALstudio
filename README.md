@@ -39,7 +39,7 @@ FRONTALstudio/
     ├── archief.html             artiesten + releases + covers (8,3 MB, base64)
     ├── contact.html             contactformulier
     ├── masterclasses.html       masterclasses + inschrijfformulier
-    ├── mood.html                FRONTAL Mood Radio (online op /mood, niet gelinkt)
+    ├── mood.html                FRONTAL Mood Radio (online op /mood, via MOOD-map op homepage)
     ├── splat.html               3D-scan Studio 1 (58,7 MB)
     ├── splat-studio2.html       3D-scan Studio 2 (60,4 MB)
     └── beelden/                 favicon, deelafbeelding en nieuwe foto's

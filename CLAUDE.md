@@ -26,7 +26,7 @@ Je werkt aan de website van FRONTAL Studio, een VZW en onafhankelijke muziekstud
 | `archief.html` | Diagonale artiestenlijst; klik = releases met covers | 8,3 MB door base64-covers. Nooit volledig inlezen. Gebruik `/archief-release` |
 | `contact.html` | Formulier via Web3Forms → frontalstudiobxl@gmail.com, mail, Instagram | Blauwe achtergrond |
 | `masterclasses.html` | Beatmaking/Mixing-sessies, €200 cash, formulier via Web3Forms | Data staan in de sessieblokken én in de `<select>` |
-| `mood.html` | FRONTAL Mood Radio (NTS-streams) | Live op /mood maar nergens gelinkt |
+| `mood.html` | FRONTAL Mood Radio (NTS-streams) | Live op /mood; gelinkt via de MOOD-map op de homepage |
 | `splat.html`, `splat-studio2.html` | SuperSplat-viewer (PlayCanvas, v1.18.4, 2,7 MB) met camerapad en instellingen erin. Laadt de scan uit `3d/studio-1.sog` / `3d/studio-2.sog` | Nooit volledig lezen. Scan vervangen = enkel het `.sog`-bestand vervangen (onder 25 MB). Lichter maken: `npx @playcanvas/splat-transform <in.sog> -F 40% <uit.sog>` (laat de kleurglans/SH staan; zonder GPU duurt de SH-stap lang) |
 
 ## Hulpmiddelen in deze repo
@@ -121,7 +121,7 @@ Opgelost: 3D-scans van 58/60 MB naar 17,5/19 MB (40% van de punten, kleurglans (
 Nog open:
 - Masterclasses: nieuwe data invullen zodra ze er zijn (sessieblok + `<select>`).
 - `og-frontalstudio-logo.jpg` is de deelafbeelding (F-logo + FRONTALstudio, 1200×630). Een nieuwe versie: geef ze een nieuwe bestandsnaam, anders blijft WhatsApp de oude tonen.
-- `mood.html`: linken of weghalen (beslissing Lenz/Paulo).
+- `mood.html`: Paulo beslist of Mood Radio blijft.
 
 
 ## Archief: refrein-fragmenten (audio)
@@ -136,3 +136,6 @@ Nog open:
 - Echte analyse schakelt vanzelf aan als ALLE streams `cors: true` hebben of van dezelfde origin zijn (`REAL_ANALYSIS`). Eigen audio hosten of een proxy is daarvoor nodig.
 - Vaste logo-badge (`#brand`), Screen Wake Lock en een stream-watchdog (15 s) zorgen dat de pagina de hele dag aan kan staan.
 - Nieuwe sliders onder "Audio fx": Reactivity, Aura, Grooves.
+- Echte analyse via same-origin proxy: `vercel.json` herschrijft `/nts/<id>` naar de NTS-stream. De pagina test bij het laden of de proxy audio teruggeeft en zet dan de stream-url's om; anders blijft de gesimuleerde beat. Status staat in `<html data-analysis="real|simulated|simulated-fallback">`. LET OP: alle luisteraars lopen daardoor via Vercel (bandwidth ~58 MB per luisteruur per bezoeker). Zie het Vercel-dashboard; verwijder het `rewrites`-blok om terug te gaan naar direct streamen.
+- Mood heeft canonical/OG naar frontalstudio.be/mood (`beelden/og-mood.jpg`), een terug-link naar de site, en staat in de sitemap.
+- Oude Netlify-kopie: map `netlify-redirect/` (index.html + _redirects) om op Netlify te deployen zodat die naar frontalstudio.be/mood doorstuurt.
