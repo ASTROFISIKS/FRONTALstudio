@@ -629,6 +629,8 @@
           const m = /ntslive\.net\/([^?]+)/.exec(st.url);
           if (m) st.url = '/nts/' + m[1];
         }
+        // /nts/<id> stuurt door naar de audio-server van NTS (met CORS): zonder dit attribuut leest de analyser stilte
+        audioA.crossOrigin = 'anonymous'; audioB.crossOrigin = 'anonymous';
         REAL_ANALYSIS = true;
         document.documentElement.dataset.analysis = 'real';
       }
