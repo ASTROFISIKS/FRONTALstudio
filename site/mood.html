@@ -688,12 +688,22 @@
       // speelt er al een tijd muziek maar leest de analyser enkel nullen -> val terug op de gesimuleerde beat
       if (tot === 0 && isPlaying()) { if (++fx.silent > 360) { fx.real = false; document.documentElement.dataset.analysis = 'simulated-fallback'; } }
       else if (tot > 0) fx.silent = 0;
-      // bin ≈ 86 Hz bij 44.1 kHz / fft 512
-      return [
-        clamp(Math.pow(avg(0, 2), 1.25) * 1.55, 0, 1),
-        clamp(Math.pow(avg(3, 46), 1.15) * 2.2, 0, 1),
-        clamp(Math.pow(avg(70, 186), 1.1) * 3.4, 0, 1),
-      ];
+      // bin ≈ 86 Hz bij 44.1 kHz / fft 512. Radiostreams zijn zwaar gecomprimeerd: de ruwe waarden staan
+      // permanent hoog. Daarom normaliseren we per band tegen een traag gemiddelde en een zakkende piek,
+      // zodat alleen echte uitschieters (kicks, snares, hi-hats) uitslaan en rust een laag basisniveau houdt.
+      const dtf = Math.min(100, now - (fxTargets._t || now)); fxTargets._t = now;
+      const raw = [avg(0, 2), avg(3, 46), avg(70, 186)];
+      const agc = fxTargets._agc || (fxTargets._agc = raw.map(v => ({ m: v, p: v + 0.1 })));
+      const out = [0, 0, 0];
+      for (let i = 0; i < 3; i++) {
+        const g = agc[i], x = raw[i];
+        g.m += (x - g.m) * (1 - Math.exp(-dtf / (i === 0 ? 700 : 1400)));
+        g.p = x > g.p ? x : g.p + (g.m - g.p) * (1 - Math.exp(-dtf / 5000));
+        const span = Math.max(g.p - g.m, 0.05);
+        const rel = (x - g.m) / span;                         // 0 = gemiddeld, 1 = piek
+        out[i] = clamp(0.2 + 0.95 * rel * (i === 2 ? 1.1 : 1), 0, 1);
+      }
+      return out;
     }
     // gesimuleerde beat
     if (activeStream !== simStream) { simStream = activeStream; simT0 = now; }
