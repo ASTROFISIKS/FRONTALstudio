@@ -104,6 +104,19 @@
   }
   #overlay.hidden { display: none; }
 
+  /* ---- Instellingenpaneel: verborgen voor bezoekers (alleen met ?admin in de URL) ---- */
+  html:not(.admin) #settingsBtn, html:not(.admin) #settings { display: none !important; }
+
+  /* ---- Vaste Mood Radio-badge, altijd in beeld ---- */
+  #brand {
+    position: fixed; z-index: 10;
+    top: max(18px, env(safe-area-inset-top)); left: 22px;
+    width: clamp(120px, 15vw, 210px); height: auto;
+    opacity: 0.92; pointer-events: none; user-select: none;
+    -webkit-user-drag: none;
+  }
+  @media (max-width: 700px) { #brand { left: 50%; transform: translateX(-50%); width: clamp(110px, 34vw, 170px); } }
+
   /* ---- Settings panel ---- */
   #settingsBtn {
     position: fixed;
@@ -282,6 +295,7 @@
     <div class="tagline">click, flow and sync your vibe with music.</div>
   </div>
 
+  <img id="brand" src="beelden/mood-logo.png" alt="Frontal Mood Radio" draggable="false">
   <button id="settingsBtn" title="Settings">⚙</button>
   <div id="settings">
     <button id="settingsClose" title="Close">×</button>
@@ -1558,6 +1572,25 @@
     if (s && s !== activeStream) startStream(s, false);
   }, 200);
 
+  /* Hele dag aan laten staan: scherm blijft wakker + streams herstellen zichzelf */
+  let wakeLock = null;
+  async function keepAwake() {
+    try {
+      if ('wakeLock' in navigator && document.visibilityState === 'visible' && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      }
+    } catch (_) { wakeLock = null; }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && activeStream) keepAwake(); });
+  setInterval(() => {
+    if (!activeStream || document.visibilityState === 'hidden') return;
+    const el = currentEl;
+    if (el && (el.ended || (el.paused && el.volume > 0.05) || el.error)) {
+      try { el.src = activeStream.url; el.load(); el.play().catch(() => {}); } catch (_) {}
+    }
+  }, 15000);
+
   function beginListening(e) {
     overlay.classList.add('hidden');
     overlay.removeEventListener('click', beginListening);
@@ -1571,6 +1604,7 @@
       } catch(_) {}
     }
     fxInit();
+    keepAwake();
     startStream(STREAMS[0], true);
     if (e && e.cancelable) e.preventDefault();
   }
@@ -1580,6 +1614,7 @@
   /* =========================================================
    * SETTINGS PANEL
    * ========================================================= */
+  if (/[?&]admin\b/.test(location.search)) document.documentElement.classList.add('admin');
   const settingsEl = document.getElementById('settings');
   const settingsBtn = document.getElementById('settingsBtn');
   const settingsClose = document.getElementById('settingsClose');
