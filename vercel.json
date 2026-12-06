@@ -27,5 +27,11 @@
       "destination": "https://frontalstudio.be/:path*",
       "permanent": true
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/nts/:id",
+      "destination": "https://stream-mixtape-geo.ntslive.net/:id?client=direct"
+    }
   ]
 }
