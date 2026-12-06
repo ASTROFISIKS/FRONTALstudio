@@ -52,6 +52,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;o
 @media(max-width:768px){.blue-panel{flex:0 0 60%;padding:0 1.5rem 0.8rem}.hero-title{font-size:clamp(2rem,10vw,6.4rem)}.tagline-bar{padding:0.6rem 1.5rem}.tagline-text{font-size:0.55rem}.folder-icon{width:44px;height:37px}.folder-label{font-size:0.5rem}}
 @media(max-width:480px){.blue-panel{flex:0 0 55%}.hero-title{font-size:2rem}}
 @media(max-width:768px){.folder--studio{left:8%!important;top:12%!important}.folder--contact{left:40%!important;top:12%!important}.folder--mood{right:8%!important;left:auto!important;top:12%!important}.folder--archief{left:22%!important;right:auto!important;top:52%!important}.folder--masterclasses{left:55%!important;top:52%!important}}
+#snd{position:fixed;left:2rem;top:1.2rem;z-index:20;background:none;border:none;color:var(--white-pure);font-family:inherit;font-size:0.5rem;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;opacity:0.55;padding:0.3rem 0;font-weight:500;transition:opacity 0.3s}
+#snd:hover{opacity:0.9}
+#snd:focus-visible{outline:1px solid var(--white-pure);outline-offset:3px}
 </style></head><body>
 <div class="desktop">
 <div class="blue-panel">
@@ -68,8 +71,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;o
 <a class="folder folder--archief" href="archief.html" data-page="archief" onclick="event.preventDefault();openFolder(this,'archief')" style="right:35%;top:18%"><div class="folder-icon"><svg viewBox="0 0 56 48" xmlns="http://www.w3.org/2000/svg"><path d="M2 12C2 10.9 2.9 10 4 10H20L24 4H52C53.1 4 54 4.9 54 6V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V12Z" fill="#c8960a"/><path d="M2 16H54V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V16Z" fill="#f0c628"/><path d="M2 16H54V20H2V16Z" fill="#f5d44a" opacity="0.6"/></svg></div><span class="folder-label" data-i18n="archief">ARCHIEF</span></a>
 <a class="folder folder--masterclasses" href="masterclasses.html" data-page="masterclasses" onclick="event.preventDefault();window.location.href='masterclasses.html'" style="left:15%;top:6%"><div class="folder-icon"><svg viewBox="0 0 56 48" xmlns="http://www.w3.org/2000/svg"><path d="M2 12C2 10.9 2.9 10 4 10H20L24 4H52C53.1 4 54 4.9 54 6V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V12Z" fill="#c8960a"/><path d="M2 16H54V42C54 43.1 53.1 44 52 44H4C2.9 44 2 43.1 2 42V16Z" fill="#f0c628"/><path d="M2 16H54V20H2V16Z" fill="#f5d44a" opacity="0.6"/></svg></div><span class="folder-label">MASTERCLASSES</span></a>
 </div></div>
+<button id="snd" type="button" aria-pressed="true"></button>
 <script>
-var T={en:{tagline:"INDEPENDENT MUSIC STUDIO BASED IN BRUSSELS",archief:"ARCHIVE",scan:"LOAD 3D SCAN"},nl:{tagline:"ONAFHANKELIJKE MUZIEKSTUDIO IN BRUSSEL",archief:"ARCHIEF",scan:"3D-SCAN LADEN"},fr:{tagline:"STUDIO MUSICAL INDÉPENDANT À BRUXELLES",archief:"ARCHIVES",scan:"CHARGER LE SCAN 3D"}};
+var T={en:{tagline:"INDEPENDENT MUSIC STUDIO BASED IN BRUSSELS",archief:"ARCHIVE",scan:"LOAD 3D SCAN",sndOn:"SOUND ON",sndOff:"SOUND OFF"},nl:{tagline:"ONAFHANKELIJKE MUZIEKSTUDIO IN BRUSSEL",archief:"ARCHIEF",scan:"3D-SCAN LADEN",sndOn:"GELUID AAN",sndOff:"GELUID UIT"},fr:{tagline:"STUDIO MUSICAL INDÉPENDANT À BRUXELLES",archief:"ARCHIVES",scan:"CHARGER LE SCAN 3D",sndOn:"SON ACTIVÉ",sndOff:"SON COUPÉ"}};
 var lang="en";
 function detect(){try{var s=localStorage.getItem("frontal-lang");if(s&&T[s])return s}catch(e){}var b=(navigator.language||"en").toLowerCase();if(b.indexOf("nl")===0)return"nl";if(b.indexOf("fr")===0)return"fr";return"en"}
 function setLang(l){lang=l;var t=T[l];document.documentElement.lang=l;try{localStorage.setItem("frontal-lang",l)}catch(e){}var els=document.querySelectorAll("[data-i18n]");for(var i=0;i<els.length;i++){var k=els[i].getAttribute("data-i18n");if(t[k]!==undefined)els[i].textContent=t[k]}var btns=document.querySelectorAll(".lang-switch button");for(var j=0;j<btns.length;j++){if(btns[j].getAttribute("data-lang")===l)btns[j].classList.add("active");else btns[j].classList.remove("active")}}
@@ -82,10 +86,33 @@ function openFolder(el,page){el.classList.add("opening");setTimeout(function(){w
 var sf=document.getElementById('splat-home');
 function loadSplat(){if(sf&&!sf.src){sf.src=sf.getAttribute('data-src')}}
 if(document.readyState==='complete')loadSplat();else window.addEventListener('load',loadSplat)
+
+// Achtergrondmuziek: start meteen op de homepage (of bij de eerste klik/aanraking als de browser autoplay blokkeert),
+// stopt vanzelf zodra je naar een submap gaat. Keuze "geluid uit" wordt onthouden.
+var bg=new Audio('audio/frontal-instru.mp3');bg.loop=true;bg.preload='auto';bg.volume=0;
+var sndBtn=document.getElementById('snd'),sndWanted=true,sndStarted=false,sndFade=null,SND_VOL=0.6;
+try{if(localStorage.getItem('frontal-sound')==='off')sndWanted=false}catch(e){}
+function sndLabel(){var t=T[lang]||T.en;sndBtn.textContent=sndWanted?t.sndOn:t.sndOff;sndBtn.setAttribute('aria-pressed',sndWanted?'true':'false')}
+function sndTo(v,ms,done){clearInterval(sndFade);var from=bg.volume,t0=Date.now();sndFade=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/ms);bg.volume=Math.max(0,Math.min(1,from+(v-from)*k));if(k>=1){clearInterval(sndFade);if(done)done()}},40)}
+function sndPlay(){if(!sndWanted)return Promise.resolve();var p=bg.play();return (p&&p.then?p:Promise.resolve()).then(function(){sndStarted=true;sndTo(SND_VOL,2500);unbindGesture()})}
+function sndPause(){sndTo(0,400,function(){bg.pause()})}
+function onGesture(){if(!sndStarted&&sndWanted)sndPlay().catch(function(){})}
+var gestureDocs=[];
+function bindGesture(d){if(!d||gestureDocs.indexOf(d)>-1)return;gestureDocs.push(d);['pointerdown','touchend','keydown','click'].forEach(function(ev){d.addEventListener(ev,onGesture,true)})}
+function unbindGesture(){gestureDocs.forEach(function(d){['pointerdown','touchend','keydown','click'].forEach(function(ev){d.removeEventListener(ev,onGesture,true)})});gestureDocs=[]}
+bindGesture(document);
+sndBtn.addEventListener('click',function(e){e.stopPropagation();sndWanted=!sndWanted;try{localStorage.setItem('frontal-sound',sndWanted?'on':'off')}catch(x){}sndLabel();if(sndWanted){sndPlay().catch(function(){bindGesture(document)})}else{sndPause()}});
+document.getElementById('langSwitch').addEventListener('click',function(){sndLabel()});
+document.addEventListener('visibilitychange',function(){if(document.hidden){if(sndStarted)sndPause()}else if(sndStarted&&sndWanted){bg.play().then(function(){sndTo(SND_VOL,800)}).catch(function(){})}});
+window.addEventListener('pagehide',function(){bg.pause()});
+sndLabel();
+function sndInit(){if(sndWanted)sndPlay().catch(function(){})}
+if(document.readyState==='complete')sndInit();else window.addEventListener('load',sndInit);
 // Hide splat controls
 if(sf){sf.addEventListener('load',function(){
   try{
     var sd=sf.contentDocument||sf.contentWindow.document;
+    bindGesture(sd);
     var s=sd.createElement('style');
     s.textContent='#controlsWrap,#buttonsContainer,#timelineContainer,.controlButton{display:none!important}';
     sd.head.appendChild(s);
