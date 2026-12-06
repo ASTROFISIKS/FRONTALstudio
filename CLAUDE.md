@@ -97,6 +97,7 @@ Staat er iets kapot online: in GitHub Desktop → *History* → rechtsklik op de
 - `const D={...}` — per artiest een lijst releases: `{t:"titel",y:"jaar",tp:"Album|Single|Release|Mixtape",ci:<index in C>,a:"alle artiesten, komma-gescheiden"}`. Een release met meerdere artiesten staat bij elke artiest.
 - In de HTML staat per artiest een rij: `<div class="artist-row" style="--i:0;--n:35">`. `--i` = positie (vanaf 0), `--n` = totaal aantal artiesten. Bij een nieuwe artiest alle rijen hernummeren.
 - Covers: JPEG, 600×600 px, liefst onder 100 KB.
+- Vinyl: klik op een cover = de plaat schuift half uit de hoes en draait (zelfde plaat als de vinyl release-tool: zwart vinyl, groeven, cover als label). Gebeurt automatisch voor elke release, ook nieuwe via `/archief-release`. Code: `.sleeve`, `.vinyl`, `drawVinyl()` onderaan `archief.html`.
 - Gebruik `/archief-release`; die beschrijft de veilige werkwijze.
 
 ## Oorspronkelijke 3D-scans terugzetten
