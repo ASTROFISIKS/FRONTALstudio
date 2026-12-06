@@ -122,3 +122,10 @@ Nog open:
 - Masterclasses: nieuwe data invullen zodra ze er zijn (sessieblok + `<select>`).
 - `og-frontalstudio-logo.jpg` is de deelafbeelding (F-logo + FRONTALstudio, 1200×630). Een nieuwe versie: geef ze een nieuwe bestandsnaam, anders blijft WhatsApp de oude tonen.
 - `mood.html`: linken of weghalen (beslissing Lenz/Paulo).
+
+
+## Archief: refrein-fragmenten (audio)
+- Bij elke plaat in `site/archief.html` speelt een fragment van ~30 s (refrein, met fade in/uit) als de vinyl uit de hoes draait. Bestanden: `site/audio/<slug>.mp3` (~0,5 MB, 128k).
+- Slug = genormaliseerde `titel + ' ' + artiest(en)` (kleine letters, accenten weg, `-` tussen woorden), bv. `brutaal-zwangere-guy`.
+- Alleen slugs in de lijst `var AUDIO=[...]` in archief.html worden afgespeeld; platen zonder fragment draaien stil (mixtapes, Ikraaan, Ronde Cirkels, Autofocus, Riksa Ka, MeyanDR EP, FBA-single). Nieuw fragment: mp3 in `site/audio/` zetten + slug aan AUDIO toevoegen.
+- Fragmenten zijn zelf geconverteerd uit mp3's van YouTube (juridisch grijs gebied; Paulo op de hoogte brengen). Verwijderen = `site/audio/` en de AUDIO-lijst leegmaken, 1 commit.
