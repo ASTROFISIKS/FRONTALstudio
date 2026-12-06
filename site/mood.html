@@ -248,11 +248,27 @@
     font-size: 18px; cursor: pointer;
     width: 28px; height: 28px;
   }
+  /* ---- audio-reactive aura (achter de zwarte cirkel) ---- */
+  #aura {
+    --ac: 255,196,64;
+    position: absolute; left: 50%; top: 50%;
+    width: 114%; height: 114%;
+    transform: translate(-50%, -50%) scale(1);
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, opacity;
+    background: radial-gradient(circle closest-side,
+      rgba(var(--ac),0) 0%, rgba(var(--ac),0) 72%,
+      rgba(var(--ac),0.55) 79%, rgba(var(--ac),0.22) 89%, rgba(var(--ac),0) 100%);
+  }
+  #circle { z-index: 1; }
 </style>
 </head>
 <body>
   <div id="stage">
     <div id="field">
+      <div id="aura"></div>
       <div id="circle">
         <canvas id="bgCanvas"></canvas>
         <canvas id="particleCanvas"></canvas>
@@ -369,6 +385,10 @@
     ['Typography', 'typeRevealSharp',   'Reveal sharpness',   0.3, 4,   0.05, 1.50],
     ['Typography', 'typeArcRadius',     'Arc radius',         0.25, 0.95, 0.01, 0.84],
     ['Typography', 'typeArcSpan',       'Arc span',           0.05, 1.2,  0.01, 0.38],
+
+    ['Audio fx',   'fxIntensity',       'Reactivity',         0,   2,  0.01, 1.00],
+    ['Audio fx',   'auraSize',          'Aura',               0,   2,  0.01, 1.00],
+    ['Audio fx',   'grooves',           'Grooves',            0,   2,  0.01, 1.00],
   ];
   const FONT_FAMILIES = [
     { label: 'GEO',    stack: "'Futura','Avenir Next','Helvetica Neue',Arial,sans-serif" },
@@ -467,7 +487,7 @@
   const HALO_FOLLOW = 0.11;
 
   const tail = [];
-  const TAIL_MAX = 40;
+  const TAIL_MAX = 110;
   let lastTailPush = 0;
 
   let spaceStars = [];
@@ -520,6 +540,182 @@
       if (d < bestD) { bestD = d; best = m; }
     }
     return { mood: best, dist: bestD };
+  }
+
+
+  const fLogo = new Image();
+  fLogo.onload = () => { try { fRed = makeTint('#ff3a2e'); fCyan = makeTint('#2ee6ff'); } catch (_) {} };
+  fLogo.src = 'beelden/mood-f.png';
+  const auraEl = document.getElementById('aura');
+
+  /* =========================================================
+   * AUDIO FX — bass / mids / highs
+   * ---------------------------------------------------------
+   * Echte Web Audio-analyse werkt alleen als de browser de audio
+   * mag uitlezen (zelfde domein of CORS-header). De NTS-streams
+   * sturen geen CORS-header: een AnalyserNode zou stilte lezen en
+   * de muziek zelfs dempen. Daarom:
+   *   - REAL_ANALYSIS = true  -> AudioContext + AnalyserNode (fftSize 512)
+   *   - anders               -> gesimuleerde beat (tempo per zender),
+   *                             dezelfde bass/mids/highs-waarden.
+   * Zet `cors: true` bij een stream die wel CORS toestaat (of host de
+   * audio zelf) en alles schakelt vanzelf naar echte analyse.
+   * ========================================================= */
+  const REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const AURA = { angry: [255, 92, 38], happy: [255, 198, 64], zen: [72, 224, 236], sad: [98, 92, 255] };
+  function auraColorAt(nx, ny) {
+    let wr = 0, wg = 0, wb = 0, ws = 0;
+    for (const m of MOODS) {
+      const dx = nx - m.x, dy = ny - m.y;
+      const w = 1 / (dx * dx + dy * dy + 0.08);
+      const c = AURA[m.key];
+      wr += c[0] * w; wg += c[1] * w; wb += c[2] * w; ws += w;
+    }
+    return [wr / ws, wg / ws, wb / ws];
+  }
+  function sameOrigin(u) { try { return new URL(u, location.href).origin === location.origin; } catch (_) { return false; } }
+  const REAL_ANALYSIS = STREAMS.every(s => s.cors === true || sameOrigin(s.url));
+
+  const fx = {
+    bass: 0, mids: 0, highs: 0, level: 0,
+    real: false, ctx: null, an: null, data: null,
+    col: [255, 198, 64],
+    rings: [], lastRing: 0,
+  };
+  let perfScale = 1, perfEma = 16.7;
+  function fxI() { return PARAMS.fxIntensity * (REDUCED ? 0.35 : 1); }
+
+  function fxInit() {
+    if (!REAL_ANALYSIS || fx.ctx) { if (fx.ctx && fx.ctx.state === 'suspended') fx.ctx.resume().catch(() => {}); return; }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const an = ctx.createAnalyser();
+      an.fftSize = 512;
+      an.smoothingTimeConstant = 0.72;
+      for (const el of [audioA, audioB]) {
+        if (!sameOrigin(el.src || location.href)) el.crossOrigin = 'anonymous';
+        ctx.createMediaElementSource(el).connect(an);
+      }
+      an.connect(ctx.destination);
+      fx.ctx = ctx; fx.an = an; fx.data = new Uint8Array(an.frequencyBinCount); fx.real = true;
+      ctx.resume().catch(() => {});
+    } catch (e) { fx.real = false; console.warn('[FRONTAL] analyser unavailable, using simulated beat', e); }
+  }
+  // hervat de AudioContext bij elke interactie (iOS/Safari zetten hem soms terug op 'suspended')
+  ['pointerdown', 'touchstart', 'keydown'].forEach(ev =>
+    window.addEventListener(ev, () => { if (fx.ctx && fx.ctx.state === 'suspended') fx.ctx.resume().catch(() => {}); }, { passive: true }));
+
+  function isPlaying() {
+    const el = currentEl;
+    return !!(activeStream && el && !el.paused && !el.ended && el.readyState >= 3 && el.currentTime > 0.05 && el.volume > 0.05);
+  }
+  function streamBpm(s) {
+    let h = 0; const n = s ? s.name : '';
+    for (let i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) >>> 0;
+    return 84 + (h % 44);
+  }
+  let simT0 = 0, simStream = null, noiseSeed = Math.random() * 100;
+  function fxTargets(now) {
+    if (fx.real && fx.an) {
+      fx.an.getByteFrequencyData(fx.data);
+      const d = fx.data;
+      const avg = (a, b) => { let s = 0; for (let i = a; i <= b; i++) s += d[i]; return s / ((b - a + 1) * 255); };
+      // bin ≈ 86 Hz bij 44.1 kHz / fft 512
+      return [
+        clamp(Math.pow(avg(0, 2), 1.25) * 1.55, 0, 1),
+        clamp(Math.pow(avg(3, 46), 1.15) * 2.2, 0, 1),
+        clamp(Math.pow(avg(70, 186), 1.1) * 3.4, 0, 1),
+      ];
+    }
+    // gesimuleerde beat
+    if (activeStream !== simStream) { simStream = activeStream; simT0 = now; }
+    const spb = 60000 / streamBpm(activeStream);
+    const bp = (now - simT0) / spb;               // positie in beats
+    const b = bp % 1, bi = Math.floor(bp) % 4;
+    let kick = 0;
+    if (bi === 0 || bi === 2) kick = Math.exp(-b * 5.5);
+    else if (bi === 3) kick = 0.55 * Math.exp(-Math.max(0, b - 0.5) * 9) * (b > 0.5 ? 1 : 0);
+    const snare = bi === 1 || bi === 3 ? Math.exp(-b * 7) * 0.55 : 0;
+    const sw = (Math.sin(now / 1900 + noiseSeed) * 0.5 + 0.5);
+    const mids = clamp(0.22 + 0.32 * sw + snare + 0.12 * Math.sin(now / 430), 0, 1);
+    const sx = (bp * 4) % 1, si = Math.floor(bp * 4);
+    const hat = Math.exp(-sx * 8) * (si % 2 ? 0.95 : 0.5) * (0.65 + 0.35 * Math.sin(now / 700 + noiseSeed));
+    return [clamp(kick, 0, 1), mids, clamp(hat, 0, 1)];
+  }
+  function smoothTo(cur, target, dt, up, down) {
+    const tau = target > cur ? up : down;
+    return cur + (target - cur) * (1 - Math.exp(-dt / tau));
+  }
+  function fxUpdate(now, dt) {
+    const playing = isPlaying();
+    fx.level = smoothTo(fx.level, playing ? 1 : 0, dt, 600, 900);
+    const tg = fx.level > 0.01 ? fxTargets(now) : [0, 0, 0];
+    const prevBass = fx.bass;
+    fx.bass  = smoothTo(fx.bass,  tg[0] * fx.level, dt, 28, 170);
+    fx.mids  = smoothTo(fx.mids,  tg[1] * fx.level, dt, 90, 320);
+    fx.highs = smoothTo(fx.highs, tg[2] * fx.level, dt, 22, 90);
+    // kick -> sonar-ring
+    if (fx.bass > 0.62 && prevBass <= 0.62 && now - fx.lastRing > 240 && fx.rings.length < 6) {
+      fx.rings.push({ t0: now, c: fx.col.slice() });
+      fx.lastRing = now;
+    }
+    // aura-kleur volgt de mood waar de cursor staat
+    const n = pxToNorm(haloX, haloY);
+    const tc = auraColorAt(n.x, n.y);
+    const k = 1 - Math.exp(-dt / 260);
+    for (let i = 0; i < 3; i++) fx.col[i] += (tc[i] - fx.col[i]) * k;
+
+    // aura-div
+    const I = fxI(), a = PARAMS.auraSize;
+    const kk = clamp(fx.bass * I, 0, 1.4);
+    const op = a > 0 ? clamp((0.16 + 0.78 * kk) * a * (0.35 + 0.65 * fx.level) + 0.05 * a, 0, 1) : 0;
+    const sc = 1 + 0.045 * kk * a;
+    const rgb = (fx.col[0] | 0) + ',' + (fx.col[1] | 0) + ',' + (fx.col[2] | 0);
+    if (rgb !== fxUpdate._rgb) { auraEl.style.setProperty('--ac', rgb); fxUpdate._rgb = rgb; }
+    auraEl.style.opacity = op.toFixed(3);
+    auraEl.style.transform = 'translate(-50%,-50%) scale(' + sc.toFixed(4) + ')';
+  }
+
+  /* twinkelsterren (highs) */
+  const twinkles = [];
+  for (let i = 0; i < 70; i++) {
+    let rx, ry;
+    do { rx = Math.random() * 2 - 1; ry = Math.random() * 2 - 1; } while (rx * rx + ry * ry > 0.9);
+    twinkles.push({ x: rx, y: ry, ph: Math.random() * 6.28, sp: 0.0006 + Math.random() * 0.0018, sz: 0.5 + Math.random() * 1.1 });
+  }
+
+  /* gekleurde F-kopieën voor chromatic aberration */
+  let fRed = null, fCyan = null;
+  function makeTint(color) {
+    const c = document.createElement('canvas');
+    c.width = c.height = fLogo.naturalWidth;
+    const x = c.getContext('2d');
+    x.drawImage(fLogo, 0, 0);
+    x.globalCompositeOperation = 'source-in';
+    x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
+    return c;
+  }
+
+  /* sprite-cache voor de deeltjeswolkjes (zelfde look, veel sneller dan 1 gradient per deeltje per frame) */
+  const puffCache = new Map();
+  function puffSprite(r, g, b) {
+    r = (r >> 3) << 3; g = (g >> 3) << 3; b = (b >> 3) << 3;
+    const key = (r << 16) | (g << 8) | b;
+    let c = puffCache.get(key);
+    if (c) return c;
+    if (puffCache.size > 900) puffCache.clear();
+    c = document.createElement('canvas');
+    c.width = c.height = 96;
+    const x = c.getContext('2d');
+    const gr = x.createRadialGradient(48, 48, 0, 48, 48, 48);
+    gr.addColorStop(0,    `rgba(${r},${g},${b},1)`);
+    gr.addColorStop(0.35, `rgba(${r},${g},${b},0.45)`);
+    gr.addColorStop(1,    `rgba(${r},${g},${b},0)`);
+    x.fillStyle = gr; x.fillRect(0, 0, 96, 96);
+    puffCache.set(key, c);
+    return c;
   }
 
   /* =========================================================
@@ -657,6 +853,36 @@
       bgCtx.stroke();
       bgCtx.restore();
     }
+    // vinylgroeven / sonar-lijnen + minimale kruislijnen voor schaal en diepte
+    if (PARAMS.grooves > 0) {
+      const gk = PARAMS.grooves;
+      bgCtx.save();
+      bgCtx.lineWidth = 0.7;
+      for (let i = 0; i < 16; i++) {
+        const r = R * (0.15 + i * 0.054);
+        const major = i % 4 === 3;
+        bgCtx.strokeStyle = `rgba(255,255,255,${(major ? 0.075 : 0.032) * gk})`;
+        bgCtx.beginPath(); bgCtx.arc(CX, CY, r, 0, Math.PI * 2); bgCtx.stroke();
+      }
+      bgCtx.strokeStyle = `rgba(255,255,255,${0.05 * gk})`;
+      bgCtx.lineWidth = 0.6;
+      bgCtx.beginPath();
+      bgCtx.moveTo(CX - R * 0.97, CY); bgCtx.lineTo(CX - R * 0.17, CY);
+      bgCtx.moveTo(CX + R * 0.17, CY); bgCtx.lineTo(CX + R * 0.97, CY);
+      bgCtx.moveTo(CX, CY - R * 0.97); bgCtx.lineTo(CX, CY - R * 0.17);
+      bgCtx.moveTo(CX, CY + R * 0.17); bgCtx.lineTo(CX, CY + R * 0.97);
+      bgCtx.stroke();
+      // kleine maatstreepjes langs de rand, elke 15°
+      bgCtx.strokeStyle = `rgba(255,255,255,${0.09 * gk})`;
+      bgCtx.beginPath();
+      for (let a = 0; a < 24; a++) {
+        const th = a * Math.PI / 12, cs = Math.cos(th), sn = Math.sin(th);
+        const r1 = R * (a % 6 === 0 ? 0.9 : 0.94), r2 = R * 0.975;
+        bgCtx.moveTo(CX + cs * r1, CY + sn * r1); bgCtx.lineTo(CX + cs * r2, CY + sn * r2);
+      }
+      bgCtx.stroke();
+      bgCtx.restore();
+    }
     // vignette
     if (PARAMS.vignette > 0) {
       const g = bgCtx.createRadialGradient(CX, CY, R * 0.5, CX, CY, R);
@@ -673,6 +899,7 @@
    * PARTICLES — the living haze
    * ========================================================= */
   const particles = [];
+  let emitAcc = 0;
   function emitParticle() {
     const bhR = PARAMS.bhSize;
     // spawn just outside event horizon in a tangential + outward mix
@@ -705,9 +932,13 @@
     // Full clear every frame — no motion-blur residue on the dark background.
     pCtx.clearRect(0, 0, W, H);
 
-    // Emission
-    const emit = PARAMS.emissionRate;
-    for (let i = 0; i < emit; i++) emitParticle();
+    // Emission (mids laten de wolk ademen; perfScale schaalt terug als de framerate zakt)
+    const I = fxI();
+    const midK = fx.mids * I;
+    const bassK = fx.bass * I;
+    emitAcc += PARAMS.emissionRate * perfScale * (1 + midK * 1.3);
+    while (emitAcc >= 1) { emitParticle(); emitAcc -= 1; }
+    const breath = 1 + 0.03 * Math.sin(performance.now() / 1800) + midK * 0.4;
 
     // Precompute dynamic color influences
     const haloNorm = pxToNorm(haloX, haloY);
@@ -732,8 +963,14 @@
       p.vx += (dxc / distc) * pullStrength;
       p.vy += (dyc / distc) * pullStrength;
 
+      // bass: zachte radiale impuls uit het zwarte gat
+      if (bassK > 0.02) {
+        p.vx -= (dxc / distc) * bassK * 0.10;
+        p.vy -= (dyc / distc) * bassK * 0.10;
+      }
+
       // turbulence
-      const t = PARAMS.turbulence;
+      const t = PARAMS.turbulence * (1 + midK * 0.8);
       if (t > 0) {
         p.vx += (Math.random() - 0.5) * t;
         p.vy += (Math.random() - 0.5) * t;
@@ -743,8 +980,9 @@
       if (PARAMS.spin !== 0) {
         const tangentX = -dyc / distc;
         const tangentY =  dxc / distc;
-        p.vx += tangentX * PARAMS.spin * (1 - Math.min(1, distc / R));
-        p.vy += tangentY * PARAMS.spin * (1 - Math.min(1, distc / R));
+        const spinK = PARAMS.spin * (1 + midK * 1.5) * (1 - Math.min(1, distc / R));
+        p.vx += tangentX * spinK;
+        p.vy += tangentY * spinK;
       }
 
       // cursor attraction/repulsion
@@ -801,25 +1039,20 @@
       // life curve: ramp in, ramp out
       const t01 = age / p.life;
       const env = Math.sin(t01 * Math.PI); // 0→1→0
-      const alpha = env * PARAMS.hazeAlpha;
+      const alpha = env * PARAMS.hazeAlpha * (1 + bassK * 0.35);
 
       // Cloud puff — large soft gradient, optional solid core weighted by softness.
       // High softness = pure haze puff, no core. Low softness = defined dot.
       const size = p.size;
-      const puffR = size * PARAMS.cloudRadius;
+      const puffR = size * PARAMS.cloudRadius * breath;
       const softness = PARAMS.cloudSoftness;
       const rc = cr|0, gc = cg|0, bc = cb|0;
 
       // outer haze puff
-      const g = pCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, puffR);
-      const puffAlpha = alpha * (0.45 + PARAMS.glowBlend * 0.8);
-      g.addColorStop(0,    `rgba(${rc},${gc},${bc},${puffAlpha})`);
-      g.addColorStop(0.35, `rgba(${rc},${gc},${bc},${puffAlpha * 0.45})`);
-      g.addColorStop(1,    `rgba(${rc},${gc},${bc},0)`);
-      pCtx.fillStyle = g;
-      pCtx.beginPath();
-      pCtx.arc(p.x, p.y, puffR, 0, Math.PI * 2);
-      pCtx.fill();
+      const puffAlpha = Math.min(1, alpha * (0.45 + PARAMS.glowBlend * 0.8));
+      pCtx.globalAlpha = puffAlpha;
+      pCtx.drawImage(puffSprite(rc, gc, bc), p.x - puffR, p.y - puffR, puffR * 2, puffR * 2);
+      pCtx.globalAlpha = 1;
 
       // faint inner condensation — fades away when softness is high
       const coreAlpha = alpha * (1 - softness) * 0.7;
@@ -853,7 +1086,7 @@
 
     // Outer accretion glow — soft warm ring
     if (PARAMS.bhGlow > 0) {
-      const glowR = bhR * (3.5 + Math.sin(time * 0.6) * 0.3 * PARAMS.bhWarp);
+      const glowR = bhR * (3.5 + Math.sin(time * 0.6) * 0.3 * PARAMS.bhWarp) * (1 + fx.bass * fxI() * 0.3);
       const g = pCtx.createRadialGradient(CX, CY, bhR * 0.9, CX, CY, glowR);
       g.addColorStop(0, `rgba(255, 220, 180, ${0.55 * PARAMS.bhGlow})`);
       g.addColorStop(0.35, `rgba(255, 160, 90, ${0.25 * PARAMS.bhGlow})`);
@@ -912,40 +1145,122 @@
   /* =========================================================
    * CURSOR STAR (cross + halo + comet tail)
    * ========================================================= */
-  const fLogo = new Image();
-  fLogo.src = 'beelden/mood-f.png';
   function drawStar(t, moodIntensity, haloColor) {
     sCtx.clearRect(0, 0, W, H);
-
-    // Comet tail
+    const I = fxI(), lvl = fx.level;
+    const col = fx.col, cr0 = col[0] | 0, cg0 = col[1] | 0, cb0 = col[2] | 0;
     const now = performance.now();
+
+    // --- rand-gloed die op de kick pulseert (kleur = actieve mood) ---
+    {
+      const k = clamp(fx.bass * I, 0, 1.3);
+      const g = sCtx.createRadialGradient(CX, CY, R * 0.80, CX, CY, R);
+      g.addColorStop(0, `rgba(${cr0},${cg0},${cb0},0)`);
+      g.addColorStop(1, `rgba(${cr0},${cg0},${cb0},${(0.05 + 0.42 * k) * Math.max(0.35, lvl)})`);
+      sCtx.fillStyle = g;
+      sCtx.beginPath(); sCtx.arc(CX, CY, R, 0, Math.PI * 2); sCtx.fill();
+      sCtx.lineWidth = 1.2 + 3.2 * k;
+      sCtx.strokeStyle = `rgba(${cr0},${cg0},${cb0},${0.16 + 0.6 * k})`;
+      sCtx.beginPath(); sCtx.arc(CX, CY, R - 1.5, 0, Math.PI * 2); sCtx.stroke();
+    }
+
+    // --- sonar-ringen op elke kick ---
+    for (let i = fx.rings.length - 1; i >= 0; i--) {
+      const rg = fx.rings[i];
+      const p = (now - rg.t0) / 1500;
+      if (p >= 1) { fx.rings.splice(i, 1); continue; }
+      const e = 1 - Math.pow(1 - p, 2.2);
+      sCtx.strokeStyle = `rgba(${rg.c[0] | 0},${rg.c[1] | 0},${rg.c[2] | 0},${Math.pow(1 - p, 1.8) * 0.34 * Math.min(1, I)})`;
+      sCtx.lineWidth = 1.4 * (1 - p) + 0.4;
+      sCtx.beginPath(); sCtx.arc(CX, CY, R * (0.1 + 0.88 * e), 0, Math.PI * 2); sCtx.stroke();
+    }
+
+    // --- twinkelsterren: highs ---
+    {
+      const hk = fx.highs * I;
+      for (let i = 0; i < twinkles.length; i++) {
+        const s = twinkles[i];
+        const tw = 0.5 + 0.5 * Math.sin(t * s.sp * 6 + s.ph);
+        const a = 0.04 + tw * 0.10 + hk * (tw > 0.45 ? 0.75 : 0.25);
+        if (a < 0.03) continue;
+        const x = CX + s.x * R, y = CY + s.y * R;
+        const sz = s.sz * (1 + hk * 0.9);
+        sCtx.fillStyle = `rgba(255,255,255,${Math.min(0.95, a)})`;
+        sCtx.beginPath(); sCtx.arc(x, y, sz, 0, Math.PI * 2); sCtx.fill();
+        if (a > 0.5) {
+          sCtx.strokeStyle = `rgba(255,255,255,${(a - 0.35) * 0.6})`;
+          sCtx.lineWidth = 0.6;
+          sCtx.beginPath();
+          sCtx.moveTo(x - sz * 4, y); sCtx.lineTo(x + sz * 4, y);
+          sCtx.moveTo(x, y - sz * 4); sCtx.lineTo(x, y + sz * 4);
+          sCtx.stroke();
+        }
+      }
+    }
+
+    // --- comet tail: vloeiend uitdovend, in de kleur van de mood ---
     for (let i = tail.length - 1; i >= 0; i--) {
       const p = tail[i];
       const age = now - p.t;
-      if (age > 600) { tail.splice(i, 1); continue; }
-      const a = (1 - age / 600) * 0.6;
-      sCtx.fillStyle = `rgba(255,255,255,${a})`;
+      if (age > 950) { tail.splice(i, 1); continue; }
+      const k = 1 - age / 950;
+      sCtx.fillStyle = `rgba(${lerp(255, cr0, 0.55) | 0},${lerp(255, cg0, 0.55) | 0},${lerp(255, cb0, 0.55) | 0},${k * k * 0.6})`;
       sCtx.beginPath();
-      sCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      sCtx.arc(p.x, p.y, p.r * (0.4 + k * 0.9), 0, Math.PI * 2);
       sCtx.fill();
+    }
+
+    // --- lichtstraal + stippellijn van het logo naar de cursor ---
+    {
+      const dx = starX - CX, dy = starY - CY;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 14) {
+        const nx = -dy / dist, ny = dx / dist;           // loodrecht
+        const reach = clamp(dist / (R * 0.22), 0, 1);
+        const amp = (0.8 + fx.highs * 6.5 + fx.mids * 3.2) * Math.max(0.25, lvl) * Math.min(1.4, I || 0.2) * reach;
+        const N = 28;
+        const pts = [];
+        for (let i = 0; i <= N; i++) {
+          const f = i / N;
+          const env = Math.sin(Math.PI * f);
+          const w = Math.sin(f * 17 + t / 85) * 0.6 + Math.sin(f * 41 - t / 55) * 0.4;
+          const o = w * amp * env;
+          pts.push([CX + dx * f + nx * o, CY + dy * f + ny * o]);
+        }
+        const grad = sCtx.createLinearGradient(CX, CY, starX, starY);
+        grad.addColorStop(0, `rgba(${cr0},${cg0},${cb0},0)`);
+        grad.addColorStop(1, `rgba(${cr0},${cg0},${cb0},${0.55 * reach})`);
+        sCtx.save();
+        sCtx.lineCap = 'round'; sCtx.lineJoin = 'round';
+        // zachte straal
+        sCtx.strokeStyle = grad;
+        sCtx.lineWidth = 2 + fx.bass * I * 3;
+        sCtx.beginPath(); pts.forEach((p, i) => i ? sCtx.lineTo(p[0], p[1]) : sCtx.moveTo(p[0], p[1])); sCtx.stroke();
+        // stippellijn
+        sCtx.setLineDash([1.2, 7]);
+        sCtx.lineDashOffset = -t / 45;
+        sCtx.strokeStyle = `rgba(255,255,255,${0.55 * reach})`;
+        sCtx.lineWidth = 1.4;
+        sCtx.beginPath(); pts.forEach((p, i) => i ? sCtx.lineTo(p[0], p[1]) : sCtx.moveTo(p[0], p[1])); sCtx.stroke();
+        sCtx.restore();
+      }
     }
 
     const pulse = 1 + Math.sin(t / 1200) * 0.1;
     const rot = Math.sin(t / 1500) * (Math.PI / 180 * 3);
 
-
     // ster/halo worden zwakker zodra ze boven het F-embleem hangen
     const nearF = clamp(Math.hypot(starX - CX, starY - CY) / (R * 0.13), 0, 1);
     const starDim = 0.15 + 0.85 * nearF;
+
     // Halo (trailing, tinted by dominant mood)
     sCtx.save();
     sCtx.globalAlpha = starDim;
     sCtx.translate(haloX, haloY);
-    const bloomR = 20 * pulse;
+    const bloomR = 20 * pulse * (1 + fx.mids * I * 0.35);
     const hr = haloColor ? haloColor[0] : 255;
     const hg = haloColor ? haloColor[1] : 255;
     const hb = haloColor ? haloColor[2] : 255;
-    // blend halo color with white by intensity
     const mixA = clamp(moodIntensity * 1.5, 0, 1);
     const cr = lerp(255, hr, mixA) | 0;
     const cg = lerp(255, hg, mixA) | 0;
@@ -968,7 +1283,7 @@
     sCtx.lineWidth = 1;
     for (let i = 0; i < 4; i++) {
       const ang = (Math.PI / 4) + (i * Math.PI / 2);
-      const rayLen = 60;
+      const rayLen = 60 * (1 + fx.highs * I * 0.35);
       const rg = sCtx.createLinearGradient(0, 0, Math.cos(ang)*rayLen, Math.sin(ang)*rayLen);
       rg.addColorStop(0, 'rgba(255,255,255,0.8)');
       rg.addColorStop(1, 'rgba(255,255,255,0)');
@@ -997,9 +1312,19 @@
     sCtx.fill();
     sCtx.restore();
 
-    // FRONTAL F-embleem in het middelpunt van de cirkel (bovenop)
+    // FRONTAL F-embleem in het middelpunt (bovenop): pulse op bass/mids, chromatic aberration op pieken
     if (fLogo.complete && fLogo.naturalWidth) {
-      const fs = R * 0.17 * (1 + Math.sin(t / 1200) * 0.025);
+      const fs = R * 0.17 * (1 + Math.sin(t / 1200) * 0.025 + fx.bass * I * 0.09 + fx.mids * I * 0.035);
+      const peak = clamp((fx.bass - 0.5) * 2.2, 0, 1) * Math.min(1.2, I);
+      if (peak > 0.02 && fRed && fCyan) {
+        const off = fs * 0.045 * peak;
+        sCtx.save();
+        sCtx.globalCompositeOperation = 'lighter';
+        sCtx.globalAlpha = 0.55 * peak;
+        sCtx.drawImage(fRed,  CX - fs / 2 - off, CY - fs / 2, fs, fs);
+        sCtx.drawImage(fCyan, CX - fs / 2 + off, CY - fs / 2, fs, fs);
+        sCtx.restore();
+      }
       sCtx.save();
       sCtx.globalAlpha = 0.95;
       sCtx.drawImage(fLogo, CX - fs / 2, CY - fs / 2, fs, fs);
@@ -1013,32 +1338,40 @@
   function updateLabels(moodIntensity, t) {
     const maxGlow = PARAMS.labelGlowMax;
     const pulse = 0.8 + 0.2 * Math.sin((t || performance.now()) / 1100);
+    const bassBoost = 1 + fx.bass * fxI() * 0.5;
     const threshold = PARAMS.typeReveal;
     const sharp = Math.max(0.1, PARAMS.typeRevealSharp);
     // Letters stay predominantly white — color only tints at ~55% max so
     // "HAPPY" reads as a yellow-tinged white, not saturated yellow.
     const MAX_COLOR_MIX = 0.55;
+    // dichtstbijzijnde mood licht op, de andere drie dimmen
+    let bestKey = null, bestP = 0;
+    for (const m of MOODS) {
+      const pr = proximityTo(m);
+      if (pr > bestP) { bestP = pr; bestKey = m.key; }
+    }
+    const focus = clamp((bestP - 0.35) / 0.4, 0, 1);   // 0 = geen duidelijke winnaar
     for (const m of MOODS) {
       const proximity = proximityTo(m);
       const raw = clamp((proximity - threshold) / Math.max(0.001, 1 - threshold), 0, 1);
       const p = Math.pow(raw, sharp);
       const el = labels[m.key].text;
       const [r, g, b] = m.color;
+      const isBest = m.key === bestKey;
+      const dim = isBest ? 1 : 1 - 0.5 * focus;
       if (p <= 0.001) {
-        el.setAttribute('fill', 'rgba(255,255,255,0.14)');
+        el.setAttribute('fill', `rgba(255,255,255,${(0.14 * (isBest ? 1 : 1 - 0.35 * focus)).toFixed(3)})`);
         el.style.filter = 'none';
       } else {
-        // Punchier ramp: tint reaches its cap early so the color reads clearly
-        // instead of looking washed-out mid-range.
         const tint = Math.min(1, p * 1.6) * MAX_COLOR_MIX;
         const cr = Math.round(255 + (r - 255) * tint);
         const cg = Math.round(255 + (g - 255) * tint);
         const cb = Math.round(255 + (b - 255) * tint);
-        const op = 0.28 + p * 0.72;
-        el.setAttribute('fill', `rgba(${cr},${cg},${cb},${op})`);
+        const op = (0.28 + p * 0.72) * dim;
+        el.setAttribute('fill', `rgba(${cr},${cg},${cb},${op.toFixed(3)})`);
         // Two-layer drop-shadow only — iOS Safari silently drops complex
         // filter chains on SVG text, which is why labels didn't glow on phone.
-        const glow = p * maxGlow * pulse;
+        const glow = p * maxGlow * pulse * dim * (isBest ? bassBoost * (1 + 0.35 * focus) : 1);
         el.style.filter =
           `drop-shadow(0 0 ${8  * glow}px rgba(${r},${g},${b},${Math.min(1, p * 1.1)})) ` +
           `drop-shadow(0 0 ${32 * glow}px rgba(${r},${g},${b},${p * 0.6}))`;
@@ -1051,9 +1384,19 @@
    * ========================================================= */
   let lastX = 0, lastY = 0, lastT = performance.now();
   function animate(t) {
-    const dt = t - lastT; lastT = t;
+    const dt = Math.min(100, t - lastT); lastT = t;
 
-    starX = targetX; starY = targetY;
+    // framerate-bewaking: bij < ~50 fps ontlast de deeltjes-emissie automatisch
+    perfEma += (dt - perfEma) * 0.05;
+    if (perfEma > 21) perfScale = Math.max(0.45, perfScale - 0.015);
+    else if (perfEma < 17.5) perfScale = Math.min(1, perfScale + 0.006);
+
+    // vloeiende cursor-spark (frame-rate onafhankelijk)
+    const kS = 1 - Math.exp(-dt / 34);
+    starX += (targetX - starX) * kS; starY += (targetY - starY) * kS;
+    if (Math.abs(targetX - starX) < 0.05) starX = targetX;
+    if (Math.abs(targetY - starY) < 0.05) starY = targetY;
+    fxUpdate(performance.now(), dt);
     haloX += (starX - haloX) * HALO_FOLLOW;
     haloY += (starY - haloY) * HALO_FOLLOW;
 
@@ -1061,7 +1404,7 @@
     const speed = Math.hypot(dx, dy);
     const now = performance.now();
     if (speed > 0.5 && now - lastTailPush > 12) {
-      const count = Math.min(4, 1 + Math.floor(speed / 8));
+      const count = Math.min(6, 1 + Math.floor(speed / 6));
       for (let i = 0; i < count; i++) {
         const f = i / count;
         tail.push({
@@ -1227,6 +1570,7 @@
         else { el.pause(); el.muted = false; }
       } catch(_) {}
     }
+    fxInit();
     startStream(STREAMS[0], true);
     if (e && e.cancelable) e.preventDefault();
   }
@@ -1268,7 +1612,7 @@
         PARAMS[key] = parseFloat(input.value);
         val.textContent = formatVal(PARAMS[key]);
         if (key === 'starFieldDensity') { seedStars(); drawBackground(); }
-        if (key === 'vignette') drawBackground();
+        if (key === 'vignette' || key === 'grooves') drawBackground();
         if (key.startsWith('type')) applyTypography();
       });
       row.appendChild(lbl); row.appendChild(input);
