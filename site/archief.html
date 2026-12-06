@@ -166,8 +166,23 @@
     width: 190px;
     opacity: 0;
     transform: translateY(24px);
-    transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.16,1,0.3,1);
+    transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.16,1,0.3,1), width 0.7s cubic-bezier(0.16,1,0.3,1);
   }
+  .release-card > :not(.sleeve) { max-width: 190px; }
+
+  /* ═══ VINYL UIT DE HOES ═══ (zelfde plaat als de vinyl release-tool) */
+  .sleeve { position: relative; width: 190px; height: 190px; margin-bottom: 10px; cursor: pointer; outline: none; }
+  .sleeve:focus-visible .cover-wrap { outline: 2px solid var(--white); outline-offset: 2px; }
+  .sleeve .cover-wrap { position: relative; z-index: 2; margin-bottom: 0; background: var(--blue); }
+  .sleeve .cover-wrap::before { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,0.03); pointer-events: none; }
+  .sleeve .cover-wrap img { position: relative; }
+  .vinyl { position: absolute; top: 2%; left: 2%; width: 96%; height: 96%; z-index: 1; transform: translateX(0); transition: transform 0.8s cubic-bezier(0.16,1,0.3,1); pointer-events: none; }
+  .vinyl canvas { width: 100%; height: 100%; display: block; border-radius: 50%; }
+  .release-card.spinning { width: 285px; }
+  .release-card.spinning .vinyl { transform: translateX(50%); }
+  .release-card.spinning .vinyl canvas { animation: vinyl-spin 1.8s linear infinite; }
+  @keyframes vinyl-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .release-card.spinning .vinyl canvas { animation: none; } }
 
   .release-card.show {
     opacity: 1;
@@ -249,6 +264,9 @@
     .detail-name { font-size: 28px; }
     .releases { gap: 16px; }
     .release-card { width: 140px; }
+    .release-card > :not(.sleeve) { max-width: 140px; }
+    .sleeve { width: 140px; height: 140px; }
+    .release-card.spinning { width: 210px; }
     .cover-wrap { width: 140px; height: 140px; }
   }
 
@@ -455,7 +473,9 @@ function selectArtist(btn) {
     }
     var yr = r.y ? '<span class="release-year">' + r.y + '</span>' : '';
     h += '<div class="release-card" style="transition-delay:' + (i*70) + 'ms">';
-    h += '<div class="cover-wrap">' + cov + '</div>';
+    h += '<div class="sleeve" role="button" tabindex="0" aria-pressed="false" data-ci="' + r.ci + '" aria-label="' + tr('vinyl') + ': ' + r.t + '">';
+    h += '<div class="vinyl"><canvas width="512" height="512"></canvas></div>';
+    h += '<div class="cover-wrap">' + cov + '</div></div>';
     h += '<div class="release-title">' + r.t + '</div>';
     h += '<div class="release-meta">' + yr + '<span class="release-type">' + r.tp + '</span></div>';
     h += '<div class="release-artists">' + r.a + '</div>';
@@ -509,16 +529,19 @@ function closePanel() {
 var T={
 "nl": {
 "lbl": "ARCHIEF",
+"vinyl": "Plaat tonen",
 "r1": "release",
 "rn": "releases"
 },
 "en": {
 "lbl": "ARCHIVE",
+"vinyl": "Show record",
 "r1": "release",
 "rn": "releases"
 },
 "fr": {
 "lbl": "ARCHIVES",
+"vinyl": "Afficher le disque",
 "r1": "sortie",
 "rn": "sorties"
 }
@@ -541,6 +564,40 @@ setLang(det());
 </script>
 <script>
 document.addEventListener('langchange',function(){document.querySelectorAll('.detail-count').forEach(function(el){var n=+el.getAttribute('data-n');el.textContent=n+' '+tr(n!==1?'rn':'r1')})});
+</script>
+<script>
+/* Vinyl uit de hoes: zelfde plaat als de vinyl release-tool (zwart vinyl, groeven, cover als label) */
+(function(){
+  function drawVinyl(cv, url){
+    var g=cv.getContext('2d'), cx=256;
+    function paint(im){
+      g.clearRect(0,0,512,512);
+      g.fillStyle='rgb(14,14,14)'; g.beginPath(); g.arc(cx,cx,256,0,7); g.fill();
+      for(var rr=250; rr>88; rr-=0.8){
+        var gap=(rr>197&&rr<199.5)||(rr>145&&rr<147.5);
+        g.strokeStyle=gap?'rgba(255,255,255,.02)':(Math.random()<.5?'rgba(255,255,255,.055)':'rgba(0,0,0,.25)');
+        g.lineWidth=.6; g.beginPath(); g.arc(cx,cx,rr,0,7); g.stroke();
+      }
+      g.strokeStyle='rgba(255,255,255,.12)'; g.lineWidth=2; g.beginPath(); g.arc(cx,cx,254,0,7); g.stroke();
+      g.save(); g.beginPath(); g.arc(cx,cx,85,0,7); g.clip();
+      if(im){ g.drawImage(im,cx-85,cx-85,170,170); } else { g.fillStyle='#3a4ff0'; g.fillRect(cx-85,cx-85,170,170); }
+      g.restore();
+      g.fillStyle='#d8d8d6'; g.beginPath(); g.arc(cx,cx,6,0,7); g.fill();
+    }
+    if(url){ var im=new Image(); im.onload=function(){paint(im)}; im.onerror=function(){paint(null)}; im.src=url; } else paint(null);
+  }
+  function toggle(sl){
+    var card=sl.closest('.release-card'); if(!card) return;
+    var cv=sl.querySelector('canvas');
+    if(!cv.dataset.done){ var ci=+sl.dataset.ci; drawVinyl(cv, ci>=0 ? C[ci] : null); cv.dataset.done='1'; }
+    var on=!card.classList.contains('spinning');
+    var panel=card.closest('.detail-panel');
+    if(on && panel) panel.querySelectorAll('.release-card.spinning').forEach(function(o){ o.classList.remove('spinning'); o.querySelector('.sleeve').setAttribute('aria-pressed','false'); });
+    card.classList.toggle('spinning', on); sl.setAttribute('aria-pressed', on);
+  }
+  document.addEventListener('click', function(e){ var sl=e.target.closest('.sleeve'); if(sl) toggle(sl); });
+  document.addEventListener('keydown', function(e){ if((e.key==='Enter'||e.key===' ') && e.target.classList && e.target.classList.contains('sleeve')){ e.preventDefault(); toggle(e.target); } });
+})();
 </script>
 </body>
 </html>
