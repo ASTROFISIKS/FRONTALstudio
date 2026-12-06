@@ -912,6 +912,8 @@
   /* =========================================================
    * CURSOR STAR (cross + halo + comet tail)
    * ========================================================= */
+  const fLogo = new Image();
+  fLogo.src = 'beelden/mood-f.png';
   function drawStar(t, moodIntensity, haloColor) {
     sCtx.clearRect(0, 0, W, H);
 
@@ -930,6 +932,17 @@
 
     const pulse = 1 + Math.sin(t / 1200) * 0.1;
     const rot = Math.sin(t / 1500) * (Math.PI / 180 * 3);
+
+    // FRONTAL F-embleem in het middelpunt van de cirkel
+    if (fLogo.complete && fLogo.naturalWidth) {
+      const fs = R * 0.17 * (1 + Math.sin(t / 1200) * 0.025);
+      sCtx.save();
+      sCtx.globalAlpha = 0.88;
+      sCtx.shadowColor = 'rgba(255,255,255,0.55)';
+      sCtx.shadowBlur = fs * 0.35;
+      sCtx.drawImage(fLogo, CX - fs / 2, CY - fs / 2, fs, fs);
+      sCtx.restore();
+    }
 
     // Halo (trailing, tinted by dominant mood)
     sCtx.save();
