@@ -473,7 +473,7 @@ function selectArtist(btn) {
     }
     var yr = r.y ? '<span class="release-year">' + r.y + '</span>' : '';
     h += '<div class="release-card" style="transition-delay:' + (i*70) + 'ms">';
-    h += '<div class="sleeve" role="button" tabindex="0" aria-pressed="false" data-ci="' + r.ci + '" aria-label="' + tr('vinyl') + ': ' + r.t + '">';
+    h += '<div class="sleeve" role="button" tabindex="0" aria-pressed="false" data-ci="' + r.ci + '" data-slug="' + window.__frontalSlug(r.t + ' ' + r.a) + '" aria-label="' + tr('vinyl') + ': ' + r.t + '">';
     h += '<div class="vinyl"><canvas width="512" height="512"></canvas></div>';
     h += '<div class="cover-wrap">' + cov + '</div></div>';
     h += '<div class="release-title">' + r.t + '</div>';
@@ -586,11 +586,29 @@ document.addEventListener('langchange',function(){document.querySelectorAll('.de
     }
     if(url){ var im=new Image(); im.onload=function(){paint(im)}; im.onerror=function(){paint(null)}; im.src=url; } else paint(null);
   }
+  /* Geluid: refrein-fragment (site/audio/<slug>.mp3) speelt zolang de plaat draait */
+  var AUDIO=[/*AUDIO*/];
+  function slug(s){ return s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
+  var player=new Audio(); player.preload='none'; var fadeT=null, curCard=null;
+  function fadeTo(v, ms, done){ clearInterval(fadeT); var start=player.volume, t0=Date.now(); fadeT=setInterval(function(){ var k=Math.min(1,(Date.now()-t0)/ms); player.volume=start+(v-start)*k; if(k>=1){ clearInterval(fadeT); done&&done(); } },30); }
+  function stopAudio(){ curCard=null; if(!player.paused){ fadeTo(0,400,function(){ player.pause(); }); } }
+  function playFor(sl){
+    var key=sl.dataset.slug; curCard=sl.closest('.release-card');
+    if(!key || AUDIO.indexOf(key)<0){ stopAudio(); curCard=sl.closest('.release-card'); return; }
+    clearInterval(fadeT); player.pause(); player.src='audio/'+key+'.mp3'; player.currentTime=0; player.volume=0;
+    var pr=player.play(); if(pr&&pr.catch) pr.catch(function(){});
+    fadeTo(0.9,600);
+  }
+  player.addEventListener('ended', function(){ if(curCard){ curCard.classList.remove('spinning'); var s=curCard.querySelector('.sleeve'); s&&s.setAttribute('aria-pressed','false'); curCard=null; } });
+  ['selectArtist','closePanel'].forEach(function(n){ var f=window[n]; if(typeof f==='function') window[n]=function(){ stopAudio(); return f.apply(this,arguments); }; });
+  window.__frontalSlug=slug; window.__frontalPlayer=player;
+
   function toggle(sl){
     var card=sl.closest('.release-card'); if(!card) return;
     var cv=sl.querySelector('canvas');
     if(!cv.dataset.done){ var ci=+sl.dataset.ci; drawVinyl(cv, ci>=0 ? C[ci] : null); cv.dataset.done='1'; }
     var on=!card.classList.contains('spinning');
+    if(on) playFor(sl); else stopAudio();
     var panel=card.closest('.detail-panel');
     if(on && panel) panel.querySelectorAll('.release-card.spinning').forEach(function(o){ o.classList.remove('spinning'); o.querySelector('.sleeve').setAttribute('aria-pressed','false'); });
     card.classList.toggle('spinning', on); sl.setAttribute('aria-pressed', on);
