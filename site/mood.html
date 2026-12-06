@@ -933,19 +933,13 @@
     const pulse = 1 + Math.sin(t / 1200) * 0.1;
     const rot = Math.sin(t / 1500) * (Math.PI / 180 * 3);
 
-    // FRONTAL F-embleem in het middelpunt van de cirkel
-    if (fLogo.complete && fLogo.naturalWidth) {
-      const fs = R * 0.17 * (1 + Math.sin(t / 1200) * 0.025);
-      sCtx.save();
-      sCtx.globalAlpha = 0.88;
-      sCtx.shadowColor = 'rgba(255,255,255,0.55)';
-      sCtx.shadowBlur = fs * 0.35;
-      sCtx.drawImage(fLogo, CX - fs / 2, CY - fs / 2, fs, fs);
-      sCtx.restore();
-    }
 
+    // ster/halo worden zwakker zodra ze boven het F-embleem hangen
+    const nearF = clamp(Math.hypot(starX - CX, starY - CY) / (R * 0.13), 0, 1);
+    const starDim = 0.15 + 0.85 * nearF;
     // Halo (trailing, tinted by dominant mood)
     sCtx.save();
+    sCtx.globalAlpha = starDim;
     sCtx.translate(haloX, haloY);
     const bloomR = 20 * pulse;
     const hr = haloColor ? haloColor[0] : 255;
@@ -968,6 +962,7 @@
 
     // Cross
     sCtx.save();
+    sCtx.globalAlpha = starDim;
     sCtx.translate(starX, starY);
     sCtx.rotate(rot);
     sCtx.lineWidth = 1;
@@ -1001,6 +996,15 @@
     sCtx.arc(0, 0, 2, 0, Math.PI * 2);
     sCtx.fill();
     sCtx.restore();
+
+    // FRONTAL F-embleem in het middelpunt van de cirkel (bovenop)
+    if (fLogo.complete && fLogo.naturalWidth) {
+      const fs = R * 0.17 * (1 + Math.sin(t / 1200) * 0.025);
+      sCtx.save();
+      sCtx.globalAlpha = 0.95;
+      sCtx.drawImage(fLogo, CX - fs / 2, CY - fs / 2, fs, fs);
+      sCtx.restore();
+    }
   }
 
   /* =========================================================
