@@ -129,3 +129,10 @@ Nog open:
 - Slug = genormaliseerde `titel + ' ' + artiest(en)` (kleine letters, accenten weg, `-` tussen woorden), bv. `brutaal-zwangere-guy`.
 - Alleen slugs in de lijst `var AUDIO=[...]` in archief.html worden afgespeeld; platen zonder fragment draaien stil (de 4 FRONTAL mixtapes en Meetsysteem – Riksa Ka). FBA-single gebruikt hetzelfde fragment als Familie Boven Alles. Nieuw fragment: mp3 in `site/audio/` zetten + slug aan AUDIO toevoegen.
 - Fragmenten zijn zelf geconverteerd uit mp3's van YouTube (juridisch grijs gebied; Paulo op de hoogte brengen). Verwijderen = `site/audio/` en de AUDIO-lijst leegmaken, 1 commit.
+
+## Mood Radio (`site/mood.html`) – effecten en admin
+- Instellingenpaneel is verborgen voor bezoekers; openen kan met `/mood?admin`.
+- Audio-FX (bass/mids/highs): NTS-streams hebben geen CORS, dus een echte AnalyserNode zou stilte lezen en de muziek dempen. Daarom loopt er een gesimuleerde beat (tempo per zender), alleen terwijl er echt muziek speelt.
+- Echte analyse schakelt vanzelf aan als ALLE streams `cors: true` hebben of van dezelfde origin zijn (`REAL_ANALYSIS`). Eigen audio hosten of een proxy is daarvoor nodig.
+- Vaste logo-badge (`#brand`), Screen Wake Lock en een stream-watchdog (15 s) zorgen dat de pagina de hele dag aan kan staan.
+- Nieuwe sliders onder "Audio fx": Reactivity, Aura, Grooves.
