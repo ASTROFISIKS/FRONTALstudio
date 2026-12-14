@@ -319,13 +319,24 @@
 
         .beatbox{margin:0 0 2.2rem}
         .beat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.7rem;font-size:.5rem;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:var(--black)}
-        .loop-btn{background:none;border:1px solid var(--black);color:var(--black);font:inherit;font-size:.5rem;font-weight:900;letter-spacing:.2em;text-transform:uppercase;padding:.45rem .8rem;cursor:pointer;transition:background .2s,color .2s}
+        .beat-head b{font-weight:900;color:var(--white-pure)}
+        .loop-btn{background:none;border:1px solid var(--black);color:var(--black);font:inherit;font-size:.5rem;font-weight:900;letter-spacing:.2em;text-transform:uppercase;padding:.55rem .85rem;cursor:pointer;transition:background .2s,color .2s;white-space:nowrap}
         .loop-btn:hover,.loop-btn.on{background:var(--black);color:var(--white-pure)}
-        .pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-        .pad{aspect-ratio:16/10;border:none;background:var(--black);color:rgba(255,255,255,.35);font:inherit;font-size:.5rem;font-weight:900;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:transform .08s,background .12s,color .12s;position:relative;overflow:hidden}
-        .pad:hover{color:#fff}
-        .pad.hit{background:var(--white-pure);color:var(--blue);transform:scale(.94)}
-        .pad:focus-visible{outline:2px solid var(--white-pure);outline-offset:2px}
+        .seq{display:grid;gap:3px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+        .seq-row{display:grid;grid-template-columns:3.4rem repeat(16,minmax(0,1fr));gap:3px;align-items:stretch}
+        .seq-lbl{background:none;border:none;text-align:left;font:inherit;font-size:.45rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--black);cursor:pointer;padding:0;opacity:.8}
+        .seq-lbl:hover{opacity:1;color:var(--white-pure)}
+        .st{height:30px;border:none;padding:0;background:rgba(0,0,0,.2);cursor:pointer;transition:background .06s}
+        .st:nth-of-type(4n+2){margin-left:3px}
+        .st.alt{background:rgba(0,0,0,.34)}
+        .st.on{background:var(--black)}
+        .st.head{box-shadow:inset 0 0 0 2px var(--white-pure)}
+        .st.on.head{background:var(--white-pure)}
+        .st:focus-visible,.seq-lbl:focus-visible{outline:2px solid var(--white-pure);outline-offset:1px}
+        .seq-ctl{display:flex;gap:.6rem;align-items:center;margin-top:.8rem}
+        .seq-ctl input[type=range]{flex:1;width:auto;min-width:0;padding:0;border:none;background:none;box-shadow:none;accent-color:var(--black);height:1.4rem}
+        .beat-note{margin-top:.7rem;font-size:.6rem;font-weight:900;letter-spacing:.08em;color:var(--black)}
+        @media(max-width:600px){.seq-row{grid-template-columns:2.6rem repeat(16,minmax(0,1fr));gap:2px}.st{height:34px}.st:nth-of-type(4n+2){margin-left:2px}.seq-ctl{flex-wrap:wrap}.seq-ctl input[type=range]{flex:1 0 100%;order:5}}
         .form-group{transition:transform .2s}.form-group:focus-within{transform:translateX(6px)}
         input:focus,textarea:focus,select:focus{outline:none;box-shadow:4px 4px 0 var(--black)}
         .submit{transition:transform .2s,box-shadow .2s,opacity .2s}.submit:hover{opacity:1;transform:translate(-3px,-3px);box-shadow:4px 4px 0 var(--white-pure)}.submit:active{transform:none;box-shadow:none}
@@ -347,8 +358,15 @@
             <p class="description"><span data-i18n="desc">Stap binnen in FRONTALstudio en volg hoe we samples choppen, drums bouwen en tracks vormen. Of liever je bestaande tracks naar een hoger niveau tillen, mixen klaar tot master. Geen theorie, maar een namiddag vol concrete technieken, creatieve inzichten en studio-ervaring uit de praktijk.</span><br><br>Astrofisiks</p>
 
             <div class="beatbox rv" id="beatbox">
-                <div class="beat-head"><span data-i18n="pad_h">Tik een pad</span><button type="button" class="loop-btn" id="loopBtn" data-i18n="pad_loop">▶ Loop</button></div>
-                <div class="pads" id="pads"></div>
+                <div class="beat-head"><span data-i18n="pad_h">Bouw je beat</span><span class="bpm">BPM <b id="bpmV">92</b></span></div>
+                <div class="seq" id="seq"></div>
+                <div class="seq-ctl">
+                    <button type="button" class="loop-btn" id="playBtn" data-i18n="pad_loop">▶ Speel</button>
+                    <input type="range" id="bpm" min="60" max="150" value="92" aria-label="BPM">
+                    <button type="button" class="loop-btn" id="exBtn" data-i18n="ex">Voorbeeld</button>
+                    <button type="button" class="loop-btn" id="clrBtn" data-i18n="clr">Wis</button>
+                </div>
+                <p class="beat-note" id="beatNote" data-i18n="beat_note" hidden>Je beat gaat mee met je aanvraag.</p>
             </div>
             <div class="sessions">
                 <div class="session">
@@ -440,9 +458,12 @@ document.getElementById("masterclassForm").addEventListener("submit", function(e
 (function(){
 var T={
 "nl": {
-"pad_h": "Tik een pad",
-"pad_loop": "▶ Loop",
+"pad_h": "Bouw je beat",
+"pad_loop": "▶ Speel",
 "pad_stop": "■ Stop",
+"ex": "Voorbeeld",
+"clr": "Wis",
+"beat_note": "Je beat gaat mee met je aanvraag.",
 "lbl": "MASTERCLASSES",
 "sub": "BEATMAKING en MIXING",
 "desc": "Stap binnen in FRONTALstudio en volg hoe we samples choppen, drums bouwen en tracks vormen. Of liever je bestaande tracks naar een hoger niveau tillen, mixen klaar tot master. Geen theorie, maar een namiddag vol concrete technieken, creatieve inzichten en studio-ervaring uit de praktijk.",
@@ -472,9 +493,12 @@ var T={
 "err": "Er ging iets mis bij het verzenden. Probeer opnieuw of mail naar frontalstudiobxl@gmail.com."
 },
 "en": {
-"pad_h": "Tap a pad",
-"pad_loop": "▶ Loop",
+"pad_h": "Build your beat",
+"pad_loop": "▶ Play",
 "pad_stop": "■ Stop",
+"ex": "Example",
+"clr": "Clear",
+"beat_note": "Your beat is sent along with your request.",
 "lbl": "MASTERCLASSES",
 "sub": "BEATMAKING and MIXING",
 "desc": "Step inside FRONTALstudio and see how we chop samples, build drums and shape tracks. Or take your own tracks to the next level, mixed and ready for mastering. No theory, just an afternoon of concrete techniques, creative insights and hands-on studio experience.",
@@ -504,9 +528,12 @@ var T={
 "err": "Something went wrong. Try again or email frontalstudiobxl@gmail.com."
 },
 "fr": {
-"pad_h": "Touche un pad",
-"pad_loop": "▶ Boucle",
+"pad_h": "Construis ton beat",
+"pad_loop": "▶ Jouer",
 "pad_stop": "■ Stop",
+"ex": "Exemple",
+"clr": "Effacer",
+"beat_note": "Ton beat part avec ta demande.",
 "lbl": "MASTERCLASSES",
 "sub": "BEATMAKING et MIXAGE",
 "desc": "Entre chez FRONTALstudio et découvre comment on découpe des samples, construit des drums et façonne des morceaux. Ou fais passer tes propres morceaux au niveau supérieur, mixés et prêts pour le mastering. Pas de théorie, mais un après-midi de techniques concrètes, d’idées créatives et d’expérience de studio.",
@@ -556,7 +583,7 @@ setLang(det());
 <nav class="sitemap" aria-label="Site"><style>.sitemap{display:flex;flex-wrap:wrap;justify-content:center;gap:0.4rem 1.6rem;padding:1.6rem 1.5rem 2.2rem;font-family:'Nimbus Sans','Helvetica Neue',Arial,sans-serif;position:relative;z-index:5}.sitemap a{font-size:0.62rem;font-weight:900;letter-spacing:0.2em;text-transform:uppercase;text-decoration:none;color:#0a0a0a;opacity:0.6;transition:opacity .2s}.sitemap a:hover,.sitemap a:focus-visible{opacity:1}.sitemap a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:4px}</style><a href="/">FRONTAL</a><a href="studio">Studio</a><a href="archief">Archief</a><a href="masterclasses" aria-current="page">Masterclasses</a><a href="mood" target="_blank" rel="noopener">Mood Radio ↗</a><a href="contact">Contact</a></nav>
 <script>
 (function(){
-  var NAMES=["Kick","Snare","Hat","Clap","Tom","Rim","Open hat","Bass"],ac,master,buf;
+  var NAMES=["Kick","Snare","Hat","Clap","Tom","Rim","Open hat","Bass"],ac,master,buf,N=16;
   function A(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.55;master.connect(ac.destination);buf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);var d=buf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(ac.state==="suspended")ac.resume();return ac}
   function g(c,t,v,dur){var x=c.createGain();x.gain.setValueAtTime(v,t);x.gain.exponentialRampToValueAtTime(.0001,t+dur);x.connect(master);return x}
   function nz(c,t,dur,type,f,v){var s=c.createBufferSource();s.buffer=buf;var fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;s.connect(fl);fl.connect(g(c,t,v,dur));s.start(t);s.stop(t+dur+.02)}
@@ -571,15 +598,40 @@ setLang(det());
     function(c,t){nz(c,t,.3,"highpass",7000,.3)},
     function(c,t){var o=c.createOscillator(),f=c.createBiquadFilter();o.type="sawtooth";o.frequency.value=55;f.type="lowpass";f.frequency.value=220;o.connect(f);f.connect(g(c,t,.8,.4));o.start(t);o.stop(t+.45)}
   ];
-  var wrap=document.getElementById("pads"),pads=[];
-  NAMES.forEach(function(n,i){var b=document.createElement("button");b.type="button";b.className="pad";b.textContent=n;b.setAttribute("aria-label",n);b.addEventListener("pointerdown",function(){hit(i,true)});b.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();hit(i,true)}});wrap.appendChild(b);pads.push(b)});
-  function hit(i,flash){var c=A();V[i](c,c.currentTime+.005);var p=pads[i];p.classList.add("hit");setTimeout(function(){p.classList.remove("hit")},110)}
-  var pat=[[0,7,2],[2],[1,3],[2],[0,3],[2],[0,1],[2],[],[2,0],[0],[2],[1,3],[2],[0,4],[6]],step=0,timer=null,btn=document.getElementById("loopBtn");
-  function tick(){pat[step].forEach(function(i){hit(i)});step=(step+1)%16}
+  var PRE=[ [[0,7,10],[4,12],[0,2,4,6,8,10,12,14],[12],[],[],[],[0,10]],
+            [[0,9],[8],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],[8],[],[3],[14],[0,9]],
+            [[0,4,8,12],[],[2,6,10,14],[4,12],[],[],[2,6,10,14],[0,3,6,8,11,14]] ];
+  var grid=[],cells=[],seq=document.getElementById("seq"),bpm=92,pi=0,dirty=false;
+  function load(p){for(var r=0;r<8;r++){grid[r]=[];for(var c=0;c<N;c++)grid[r][c]=0;(p[r]||[]).forEach(function(c){grid[r][c]=1})}paint()}
+  function paint(){for(var r=0;r<8;r++)for(var c=0;c<N;c++)cells[r][c].classList.toggle("on",!!grid[r][c]);sync()}
+  for(var r=0;r<8;r++){(function(r){var row=document.createElement("div");row.className="seq-row";var l=document.createElement("button");l.type="button";l.className="seq-lbl";l.textContent=NAMES[r];l.setAttribute("aria-label",NAMES[r]);l.addEventListener("click",function(){var c=A();V[r](c,c.currentTime+.005)});row.appendChild(l);cells[r]=[];
+    for(var c=0;c<N;c++){(function(c){var b=document.createElement("button");b.type="button";b.className="st"+(Math.floor(c/4)%2?" alt":"");b.setAttribute("aria-label",NAMES[r]+" "+(c+1));b.dataset.r=r;b.dataset.c=c;row.appendChild(b);cells[r][c]=b})(c)}
+    seq.appendChild(row)})(r)}
+  var mode=null;
+  function setCell(b,v){var r=+b.dataset.r,c=+b.dataset.c;if(grid[r][c]===v)return;grid[r][c]=v;b.classList.toggle("on",!!v);dirty=true;sync();if(v){var x=A();V[r](x,x.currentTime+.005)}}
+  seq.addEventListener("pointerdown",function(e){var b=e.target.closest(".st");if(!b)return;mode=grid[+b.dataset.r][+b.dataset.c]?0:1;setCell(b,mode);if(e.pointerType==="mouse")e.preventDefault()});
+  seq.addEventListener("pointerover",function(e){if(mode===null||e.pointerType!=="mouse")return;var b=e.target.closest(".st");if(b)setCell(b,mode)});
+  document.addEventListener("pointerup",function(){mode=null});document.addEventListener("pointercancel",function(){mode=null});
+  seq.addEventListener("keydown",function(e){var b=e.target.closest(".st");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();setCell(b,grid[+b.dataset.r][+b.dataset.c]?0:1)}});
+  var form=document.getElementById("masterclassForm"),hid=document.createElement("input");hid.type="hidden";hid.name="beat";form.appendChild(hid);
+  var note=document.getElementById("beatNote");
+  function sync(){var any=false,out=[];for(var r=0;r<8;r++){var s="";for(var c=0;c<N;c++){s+=grid[r][c]?"x":"-";if(grid[r][c])any=true}out.push(NAMES[r]+": "+s)}
+    var send=dirty&&any;hid.value=send?("BPM "+bpm+"\n"+out.join("\n")):"";note.hidden=!send}
+  var step=0,nextT=0,timer=null,queue=[],raf=0,head=-1,btn=document.getElementById("playBtn");
+  function play(c,t){for(var r=0;r<8;r++)if(grid[r][c])V[r](ac,t)}
+  function sched(){while(nextT<ac.currentTime+.14){play(step,nextT);queue.push({s:step,t:nextT});nextT+=60/bpm/4;step=(step+1)%N}}
+  function setHead(s){if(head>=0)for(var r=0;r<8;r++)cells[r][head].classList.remove("head");head=s;if(s>=0)for(var r=0;r<8;r++)cells[r][s].classList.add("head")}
+  function loop(){while(queue.length&&queue[0].t<=ac.currentTime){setHead(queue.shift().s)}raf=requestAnimationFrame(loop)}
   function setBtn(){btn.textContent=tr(timer?"pad_stop":"pad_loop");btn.classList.toggle("on",!!timer)}
-  btn.addEventListener("click",function(){if(timer){clearInterval(timer);timer=null}else{A();step=0;tick();timer=setInterval(tick,60000/92/4)}setBtn()});
-  document.addEventListener("visibilitychange",function(){if(document.hidden&&timer){clearInterval(timer);timer=null;setBtn()}});
+  function start(){A();step=0;nextT=ac.currentTime+.06;queue=[];sched();timer=setInterval(sched,25);raf=requestAnimationFrame(loop);setBtn()}
+  function stop(){clearInterval(timer);timer=null;cancelAnimationFrame(raf);queue=[];setHead(-1);setBtn()}
+  btn.addEventListener("click",function(){timer?stop():start()});
+  document.getElementById("bpm").addEventListener("input",function(){bpm=+this.value;document.getElementById("bpmV").textContent=bpm;sync()});
+  document.getElementById("exBtn").addEventListener("click",function(){dirty=true;load(PRE[pi]);pi=(pi+1)%PRE.length;sync()});
+  document.getElementById("clrBtn").addEventListener("click",function(){dirty=true;load([]);sync()});
+  document.addEventListener("visibilitychange",function(){if(document.hidden&&timer)stop()});
   document.addEventListener("langchange",setBtn);
+  load(PRE[0]);pi=1;dirty=false;sync();
 })();
 </script>
 <script src="fx.js" defer></script>
