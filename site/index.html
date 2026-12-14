@@ -55,12 +55,13 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;o
 .folder--archief .rec{transform-box:fill-box;transform-origin:center;transition:transform 0.35s cubic-bezier(.2,.8,.3,1);animation:recBob 3.4s ease-in-out infinite}
 .folder--archief .rec.r2{animation-delay:-1.7s}
 .folder--archief .spin{transform-box:fill-box;transform-origin:center;animation:recSpin 9s linear infinite}
-.folder--archief:hover .rec.r1,.folder--archief:focus-visible .rec.r1,.folder--archief.selected .rec.r1{transform:translate(-3px,-9px) rotate(-8deg);animation-play-state:paused}
-.folder--archief:hover .rec.r2,.folder--archief:focus-visible .rec.r2,.folder--archief.selected .rec.r2{transform:translate(3px,-12px) rotate(7deg);animation-play-state:paused}
+.folder--archief:hover .rec.r1,.folder--archief:focus-visible .rec.r1,.folder--archief.selected .rec.r1{transform:translate(-4px,-14px) rotate(-8deg);animation-play-state:paused}
+.folder--archief:hover .rec.r2,.folder--archief:focus-visible .rec.r2,.folder--archief.selected .rec.r2{transform:translate(4px,-13px) rotate(7deg);animation-play-state:paused}
 .folder--archief:hover .spin,.folder--archief:focus-visible .spin{animation-duration:1.6s}
 .folder-icon svg{overflow:visible}
 .folder-icon .ex{transform-box:fill-box;transform-origin:center;transform:translateY(17px);opacity:0;transition:transform .38s cubic-bezier(.2,.9,.3,1.25),opacity .15s}
-.folder:hover .ex,.folder:focus-visible .ex,.folder.selected .ex{transform:translateY(-11px);opacity:1}
+.folder:hover .ex,.folder:focus-visible .ex,.folder.selected .ex{transform:translateY(var(--lift,-11px));opacity:1}
+.folder--masterclasses{--lift:-15px}.folder--mood{--lift:-16px}.folder--contact{--lift:-14px}.folder--studio{--lift:-9px}
 .folder--archief .rec{transform:translateY(17px);animation:none;opacity:0;transition:transform .38s cubic-bezier(.2,.9,.3,1.25),opacity .15s}
 .folder--archief:hover .rec.r1,.folder--archief:focus-visible .rec.r1,.folder--archief.selected .rec.r1{opacity:1}
 .folder--archief:hover .rec.r2,.folder--archief:focus-visible .rec.r2,.folder--archief.selected .rec.r2{opacity:1}
