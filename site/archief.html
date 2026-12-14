@@ -296,7 +296,7 @@
 <div class="diag-line"></div>
 <nav class="nav"><a href="index.html" class="back">← FRONTALstudio</a><div class="nav-r"><span class="lang-sw" role="group" aria-label="Taal / Language / Langue"><button type="button" data-lang="en">EN</button><button type="button" data-lang="nl">NL</button><button type="button" data-lang="fr">FR</button></span><span class="lbl" data-i18n="lbl">ARCHIEF</span></div></nav>
 <div class="archive-canvas" id="canvas">
-<header class="archive-intro"><h1 class="archive-title"><em style="font-style:normal" data-i18n="lbl">ARCHIEF</em></h1><p class="archive-sub" id="introSub"></p><button class="shuffle" id="shuffle" type="button" data-i18n="shuffle">Verras me</button></header>
+<header class="archive-intro"><h1 class="archive-title"><em style="font-style:normal" data-i18n="lbl">ARCHIEF</em></h1><button class="shuffle" id="shuffle" type="button" data-i18n="shuffle">Verras me</button></header>
 <div class="artist-row" style="--i:0;--n:35"><button class="artist-btn" data-name="Absolem" onclick="selectArtist(this)">Absolem</button></div>
 <div class="artist-row" style="--i:1;--n:35"><button class="artist-btn" data-name="Alex Deforce" onclick="selectArtist(this)">Alex Deforce</button></div>
 <div class="artist-row" style="--i:2;--n:35"><button class="artist-btn" data-name="Brihang" onclick="selectArtist(this)">Brihang</button></div>
@@ -641,7 +641,7 @@ document.addEventListener('langchange',function(){document.querySelectorAll('.de
   var rows=document.querySelectorAll('.artist-btn'), seen={}, rel=0;
   Object.keys(D).forEach(function(k){D[k].forEach(function(r){var id=r.t+'|'+r.a; if(!seen[id]){seen[id]=1;rel++}})});
   var na=Object.keys(D).length;
-  function intro(){document.getElementById('introSub').innerHTML=tr('intro').replace('{a}',na).replace('{r}',rel)}
+  function intro(){}
   document.addEventListener('langchange',intro); intro();
   rows.forEach(function(b){var n=(D[b.dataset.name]||[]).length; if(n){var s=document.createElement('sup'); s.textContent=n; b.appendChild(s)}});
   document.getElementById('shuffle').addEventListener('click',function(){
