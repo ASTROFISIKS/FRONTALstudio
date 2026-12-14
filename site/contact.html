@@ -62,6 +62,16 @@ select option{background:var(--blue);color:var(--black)}
 input:focus,textarea:focus,select:focus{outline:none;box-shadow:4px 4px 0 var(--black)}
 .submit{transition:transform .2s,box-shadow .2s,opacity .2s}.submit:hover{opacity:1;transform:translate(-3px,-3px);box-shadow:4px 4px 0 var(--white-pure)}.submit:active{transform:none;box-shadow:none}
 .eq{color:var(--black)}.success .eq{color:var(--black)}
+.vh{position:absolute!important;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{font-family:inherit;font-size:.7rem;font-weight:900;letter-spacing:.04em;color:var(--black);background:transparent;border:1px solid var(--black);padding:.65rem 1rem;cursor:pointer;transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s,box-shadow .2s}
+.chip:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:3px 3px 0 var(--black)}
+.chip[aria-pressed="true"]{background:var(--black);color:var(--white-pure);transform:none;box-shadow:none}
+@keyframes cUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#formView h1,#formView .eq,#formView .form-group,#formView .submit,#formView .info{animation:cUp .6s cubic-bezier(.2,.8,.3,1) both}
+#formView .eq{animation-delay:.05s}#formView .form-group:nth-of-type(1){animation-delay:.1s}#formView .form-group:nth-of-type(2){animation-delay:.16s}#formView .form-group:nth-of-type(3){animation-delay:.22s}#formView .form-group:nth-of-type(4){animation-delay:.28s}#formView .submit{animation-delay:.34s}#formView .info{animation-delay:.4s}
+.info-value a{display:inline-block}.info-value a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px;transform:translateX(3px)}
+@media(prefers-reduced-motion:reduce){#formView *{animation:none!important}.chip{transition:none}}
 </style>
 </head>
 <body>
@@ -260,5 +270,25 @@ setLang(det());
 
 
 <nav class="sitemap" aria-label="Site"><style>.sitemap{display:flex;flex-wrap:wrap;justify-content:center;gap:0.4rem 1.6rem;padding:1.6rem 1.5rem 2.2rem;font-family:'Nimbus Sans','Helvetica Neue',Arial,sans-serif;position:relative;z-index:5}.sitemap a{font-size:0.62rem;font-weight:900;letter-spacing:0.2em;text-transform:uppercase;text-decoration:none;color:#0a0a0a;opacity:0.6;transition:opacity .2s}.sitemap a:hover,.sitemap a:focus-visible{opacity:1}.sitemap a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:4px}</style><a href="/">FRONTAL</a><a href="studio">Studio</a><a href="archief">Archief</a><a href="masterclasses">Masterclasses</a><a href="mood" target="_blank" rel="noopener">Mood Radio ↗</a><a href="contact" aria-current="page">Contact</a></nav>
+<script>
+(function(){
+  var sel=document.getElementById('f-service');if(!sel)return;
+  sel.classList.add('vh');
+  var box=document.createElement('div');box.className='chips';box.setAttribute('role','group');
+  sel.parentNode.insertBefore(box,sel.nextSibling);
+  function build(){
+    box.innerHTML='';
+    Array.prototype.forEach.call(sel.options,function(o){
+      if(!o.value)return;
+      var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=o.textContent;b.setAttribute('aria-pressed',sel.value===o.value?'true':'false');
+      b.addEventListener('click',function(){sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));build()});
+      box.appendChild(b);
+    });
+  }
+  build();
+  document.addEventListener('langchange',function(){setTimeout(build,0)});
+  sel.addEventListener('invalid',function(){box.scrollIntoView({block:'center',behavior:'smooth'})});
+})();
+</script>
 <script src="fx.js" defer></script>
 </body></html>
