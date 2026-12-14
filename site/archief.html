@@ -65,6 +65,7 @@
 
   /* Each row shifts right: first at 2vw, last at ~90vw */
   .artist-row {
+    scroll-margin-top: 5rem;
     padding-left: calc( 2vw + (var(--i) / var(--n)) * 72vw );
     transition: padding-left 0.6s cubic-bezier(0.16,1,0.3,1), opacity 0.35s;
   }
@@ -270,6 +271,21 @@
     .cover-wrap { width: 140px; height: 140px; }
   }
 
+
+  /* ═══ INTRO + PEEK + SHUFFLE ═══ */
+  .archive-intro{padding:2.2vh 28px 5vh;max-width:60rem}
+  .archive-title{font-size:clamp(46px,9vw,140px);font-weight:900;letter-spacing:-0.06em;line-height:.9}
+  .archive-title span{display:inline-block;width:.62em;height:.62em;border-radius:50%;margin-left:.12em;vertical-align:-.04em;background:radial-gradient(circle,#3a4ff0 0 16%,#0e0e0e 17% 100%);box-shadow:0 0 0 1px rgba(255,255,255,.35);animation:vinyl-spin 4s linear infinite}
+  .archive-sub{margin-top:1.1rem;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75);line-height:1.8}
+  .archive-sub b{color:#fff}
+  .shuffle{margin-top:1.3rem;background:#fff;color:var(--blue);border:none;font-family:inherit;font-weight:900;font-size:12px;letter-spacing:.15em;text-transform:uppercase;padding:.85rem 1.4rem;cursor:pointer;transition:transform .2s}
+  .shuffle:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 #0a0a0a}
+  .artist-btn sup{font-family:'Space Mono',monospace;font-size:.28em;letter-spacing:.05em;opacity:.7;margin-left:.5em;vertical-align:top;position:relative;top:.5em}
+  .peek{position:fixed;left:0;top:0;width:150px;height:150px;z-index:150;pointer-events:none;opacity:0;transform:translate3d(-999px,0,0) rotate(-4deg) scale(.9);transition:opacity .2s,scale .2s;box-shadow:6px 6px 0 rgba(0,0,0,.35);background:#0a0a0a}
+  .peek.on{opacity:1}
+  .peek img{width:100%;height:100%;object-fit:cover;display:block}
+  @media (hover:none){.peek{display:none}}
+  @media (max-width:768px){.archive-intro{padding:1rem 16px 3vh}}
   /* ═══ NAVIGATIE ═══ */
   .nav { position:fixed; top:0; left:0; width:100%; padding:1.2rem 2rem; display:flex; justify-content:space-between; align-items:center; z-index:200; background:rgba(58,79,240,0.85); backdrop-filter:blur(12px); }
   .nav .back { font-size:0.8rem; font-weight:900; letter-spacing:-0.09em; color:var(--white); text-decoration:none; transition:opacity 0.3s; }
@@ -284,6 +300,7 @@
 <div class="diag-line"></div>
 <nav class="nav"><a href="index.html" class="back">← FRONTALstudio</a><div class="nav-r"><span class="lang-sw" role="group" aria-label="Taal / Language / Langue"><button type="button" data-lang="en">EN</button><button type="button" data-lang="nl">NL</button><button type="button" data-lang="fr">FR</button></span><span class="lbl" data-i18n="lbl">ARCHIEF</span></div></nav>
 <div class="archive-canvas" id="canvas">
+<header class="archive-intro"><h1 class="archive-title"><em style="font-style:normal" data-i18n="lbl">ARCHIEF</em><span></span></h1><p class="archive-sub" id="introSub"></p><button class="shuffle" id="shuffle" type="button" data-i18n="shuffle">Verras me</button></header>
 <div class="artist-row" style="--i:0;--n:35"><button class="artist-btn" data-name="Absolem" onclick="selectArtist(this)">Absolem</button></div>
 <div class="artist-row" style="--i:1;--n:35"><button class="artist-btn" data-name="Alex Deforce" onclick="selectArtist(this)">Alex Deforce</button></div>
 <div class="artist-row" style="--i:2;--n:35"><button class="artist-btn" data-name="Brihang" onclick="selectArtist(this)">Brihang</button></div>
@@ -321,6 +338,7 @@
 <div class="artist-row" style="--i:34;--n:35"><button class="artist-btn" data-name="Zwangere Guy" onclick="selectArtist(this)">Zwangere Guy</button></div>
 
 </div>
+<div class="peek" id="peek"><img alt=""></div>
 <script>
 const N=["Absolem", "Alex Deforce", "Brihang", "Charlotte Jacobs", "Chazz", "Chuki Beats", "COI", "Deejay Vega", "DJ Proceed", "Domoor", "Faberyayo", "Fred Berry", "Gala Dragot", "Ikraaan", "JAZZ BRAK", "Lander Gyselinck", "Lefto", "Liesa Vanderaa", "Low G", "Meetsysteem", "MeyanDR", "Nag", "Paulo Rietjens", "Prutser", "Rachel Sassi", "Rom\u00e9o Elvis", "RonnyHuana", "S10", "STAB", "STIKSTOF", "Veck", "Victor De Roo", "Vinci", "ZLDR", "Zwangere Guy"];
 
@@ -440,9 +458,7 @@ function selectArtist(btn) {
   }
 
   if (activePanel) {
-    activePanel.classList.remove('open');
-    var old = activePanel;
-    setTimeout(function(){ old.remove(); }, 600);
+    activePanel.remove();
     activeBtn.classList.remove('active');
     if (activeRow) activeRow.classList.remove('is-active');
   }
@@ -497,9 +513,11 @@ function selectArtist(btn) {
     });
   });
 
-  setTimeout(function(){
-    btn.scrollIntoView({ behavior:'smooth', block:'start' });
-  }, 120);
+  /* Rij net onder de nav zetten; het paneel (eronder) klapt open, dus de eindpositie staat al vast */
+  requestAnimationFrame(function(){
+    var top = row.getBoundingClientRect().top - 88;
+    if (Math.abs(top) > 4) window.scrollBy({ top: top, behavior: 'smooth' });
+  });
 }
 
 function closePanel() {
@@ -529,18 +547,24 @@ function closePanel() {
 var T={
 "nl": {
 "lbl": "ARCHIEF",
+"shuffle": "Verras me",
+"intro": "<b>{a}</b> artiesten · <b>{r}</b> releases<br>Kies een naam, klik de hoes en de plaat draait.",
 "vinyl": "Plaat tonen",
 "r1": "release",
 "rn": "releases"
 },
 "en": {
 "lbl": "ARCHIVE",
+"shuffle": "Surprise me",
+"intro": "<b>{a}</b> artists · <b>{r}</b> releases<br>Pick a name, click the sleeve and the record spins.",
 "vinyl": "Show record",
 "r1": "release",
 "rn": "releases"
 },
 "fr": {
 "lbl": "ARCHIVES",
+"shuffle": "Surprends-moi",
+"intro": "<b>{a}</b> artistes · <b>{r}</b> sorties<br>Choisis un nom, clique la pochette et le disque tourne.",
 "vinyl": "Afficher le disque",
 "r1": "sortie",
 "rn": "sorties"
@@ -615,6 +639,28 @@ document.addEventListener('langchange',function(){document.querySelectorAll('.de
   }
   document.addEventListener('click', function(e){ var sl=e.target.closest('.sleeve'); if(sl) toggle(sl); });
   document.addEventListener('keydown', function(e){ if((e.key==='Enter'||e.key===' ') && e.target.classList && e.target.classList.contains('sleeve')){ e.preventDefault(); toggle(e.target); } });
+})();
+</script>
+<script>
+(function(){
+  var rows=document.querySelectorAll('.artist-btn'), seen={}, rel=0;
+  Object.keys(D).forEach(function(k){D[k].forEach(function(r){var id=r.t+'|'+r.a; if(!seen[id]){seen[id]=1;rel++}})});
+  var na=Object.keys(D).length;
+  function intro(){document.getElementById('introSub').innerHTML=tr('intro').replace('{a}',na).replace('{r}',rel)}
+  document.addEventListener('langchange',intro); intro();
+  rows.forEach(function(b){var n=(D[b.dataset.name]||[]).length; if(n){var s=document.createElement('sup'); s.textContent=n; b.appendChild(s)}});
+  var peek=document.getElementById('peek'), im=peek.querySelector('img'), px=0,py=0,raf=0;
+  function move(){raf=0; peek.style.transform='translate3d('+(px+28)+'px,'+(py-60)+'px,0) rotate(-4deg)'}
+  rows.forEach(function(b){
+    var r=(D[b.dataset.name]||[]).find(function(x){return x.ci>=0});
+    b.addEventListener('mouseenter',function(e){ if(!r){return} im.src=C[r.ci]; px=e.clientX; py=e.clientY; move(); peek.classList.add('on'); });
+    b.addEventListener('mousemove',function(e){px=e.clientX;py=e.clientY; if(!raf)raf=requestAnimationFrame(move)});
+    b.addEventListener('mouseleave',function(){peek.classList.remove('on')});
+    b.addEventListener('click',function(){peek.classList.remove('on')});
+  });
+  document.getElementById('shuffle').addEventListener('click',function(){
+    var b=rows[Math.floor(Math.random()*rows.length)]; if(b===activeBtn){b=rows[(Array.prototype.indexOf.call(rows,b)+1)%rows.length]} selectArtist(b);
+  });
 })();
 </script>
 <nav class="sitemap" aria-label="Site"><style>.sitemap{display:flex;flex-wrap:wrap;justify-content:center;gap:0.4rem 1.6rem;padding:1.6rem 1.5rem 2.2rem;font-family:'Nimbus Sans','Helvetica Neue',Arial,sans-serif;position:relative;z-index:5}.sitemap a{font-size:0.62rem;font-weight:900;letter-spacing:0.2em;text-transform:uppercase;text-decoration:none;color:#fff;opacity:0.6;transition:opacity .2s}.sitemap a:hover,.sitemap a:focus-visible{opacity:1}.sitemap a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:4px}</style><a href="/">FRONTAL</a><a href="studio">Studio</a><a href="archief" aria-current="page">Archief</a><a href="masterclasses">Masterclasses</a><a href="mood" target="_blank" rel="noopener">Mood Radio ↗</a><a href="contact">Contact</a></nav>
