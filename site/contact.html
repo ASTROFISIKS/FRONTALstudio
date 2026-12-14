@@ -58,6 +58,10 @@ select option{background:var(--blue);color:var(--black)}
 .form-error{font-size:0.7rem;font-weight:900;color:var(--white-pure);margin-top:1rem;min-height:1em}
 .nav-r{display:flex;align-items:center;gap:1.4rem}.lang-sw{display:flex;gap:0.7rem}.lang-sw button{background:none;border:none;font-family:inherit;font-size:0.5rem;font-weight:900;letter-spacing:0.15em;color:var(--black);opacity:0.4;cursor:pointer;padding:0.4rem 0;transition:opacity 0.3s}.lang-sw button:hover{opacity:0.7}.lang-sw button.on{opacity:1}@media(max-width:420px){.nav-r{gap:0.9rem}.lang-sw{gap:0.5rem}}
 @media(max-width:600px){h1{font-size:2rem}.info-row{flex-direction:column;gap:1.5rem}}
+.form-group{transition:transform .2s}.form-group:focus-within{transform:translateX(6px)}.form-group:focus-within label{letter-spacing:.06em}label{transition:letter-spacing .25s}
+input:focus,textarea:focus,select:focus{outline:none;box-shadow:4px 4px 0 var(--black)}
+.submit{transition:transform .2s,box-shadow .2s,opacity .2s}.submit:hover{opacity:1;transform:translate(-3px,-3px);box-shadow:4px 4px 0 var(--white-pure)}.submit:active{transform:none;box-shadow:none}
+.eq{color:var(--black)}.success .eq{color:var(--black)}
 </style>
 </head>
 <body>
@@ -71,6 +75,7 @@ select option{background:var(--blue);color:var(--black)}
   <div class="container">
     <div id="formView">
       <h1 data-i18n="h1">Kom in contact</h1>
+      <div class="eq" data-live aria-hidden="true"></div>
 
       <form id="contactForm" action="https://api.web3forms.com/submit" method="POST">
         <input type="hidden" name="access_key" value="daa76dc8-ff10-4465-8014-1fcecd9fa16d">
@@ -147,7 +152,7 @@ document.getElementById("contactForm").addEventListener("submit", function(e) {
     .then(function(d) {
       if (d.success) {
         document.getElementById("formView").style.display = "none";
-        document.getElementById("successView").style.display = "block";
+        document.getElementById("successView").style.display = "block"; if(window.frontalParty)frontalParty(document.getElementById("successView"));
       } else { fout(); }
     })
     .catch(fout);
@@ -255,4 +260,5 @@ setLang(det());
 
 
 <nav class="sitemap" aria-label="Site"><style>.sitemap{display:flex;flex-wrap:wrap;justify-content:center;gap:0.4rem 1.6rem;padding:1.6rem 1.5rem 2.2rem;font-family:'Nimbus Sans','Helvetica Neue',Arial,sans-serif;position:relative;z-index:5}.sitemap a{font-size:0.62rem;font-weight:900;letter-spacing:0.2em;text-transform:uppercase;text-decoration:none;color:#0a0a0a;opacity:0.6;transition:opacity .2s}.sitemap a:hover,.sitemap a:focus-visible{opacity:1}.sitemap a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:4px}</style><a href="/">FRONTAL</a><a href="studio">Studio</a><a href="archief">Archief</a><a href="masterclasses">Masterclasses</a><a href="mood" target="_blank" rel="noopener">Mood Radio ↗</a><a href="contact" aria-current="page">Contact</a></nav>
+<script src="fx.js" defer></script>
 </body></html>
