@@ -616,7 +616,8 @@ setLang(det());
   var form=document.getElementById("masterclassForm"),hid=document.createElement("input");hid.type="hidden";hid.name="beat";form.appendChild(hid);
   var note=document.getElementById("beatNote");
   function sync(){var any=false,out=[];for(var r=0;r<8;r++){var s="";for(var c=0;c<N;c++){s+=grid[r][c]?"x":"-";if(grid[r][c])any=true}out.push(NAMES[r]+": "+s)}
-    var send=dirty&&any;hid.value=send?("BPM "+bpm+"\n"+out.join("\n")):"";note.hidden=!send}
+    var send=dirty&&any;var code=bpm;for(var r2=0;r2<8;r2++){var v2=0;for(var c2=0;c2<N;c2++)v2=v2*2+(grid[r2][c2]?1:0);code+=(r2?"":".")+("000"+v2.toString(16)).slice(-4)}
+    hid.value=send?("BPM "+bpm+"\n"+out.join("\n")+"\n\nLuister: "+location.origin+"/beat?b="+code):"";note.hidden=!send}
   var step=0,nextT=0,timer=null,queue=[],raf=0,head=-1,btn=document.getElementById("playBtn");
   function play(c,t){for(var r=0;r<8;r++)if(grid[r][c])V[r](ac,t)}
   function sched(){while(nextT<ac.currentTime+.14){play(step,nextT);queue.push({s:step,t:nextT});nextT+=60/bpm/4;step=(step+1)%N}}

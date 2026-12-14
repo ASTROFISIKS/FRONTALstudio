@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beat — FRONTALstudio</title><meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box;margin:0}body{background:#0a0a0a;color:#fff;font-family:'Nimbus Sans','Helvetica Neue',Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;gap:1.4rem}
+h1{font-size:.7rem;font-weight:900;letter-spacing:.3em;text-transform:uppercase;opacity:.7}
+#play{width:112px;height:112px;border-radius:50%;border:0;background:#3a4ff0;color:#fff;font:900 .75rem inherit;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:transform .15s}
+#play:hover{transform:scale(1.06)}#play.on{background:#fff;color:#0a0a0a}
+.g{display:grid;gap:3px;width:min(560px,100%)}.r{display:grid;grid-template-columns:62px repeat(16,1fr);gap:3px;align-items:center}
+.l{font-size:.5rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;opacity:.6}
+.c{aspect-ratio:1;background:#1c1c1c;border-radius:3px}.c.a{background:#2a2a2a}.c.on{background:#3a4ff0}.c.h{outline:2px solid #fff}
+.m{font-size:.6rem;font-weight:900;letter-spacing:.2em;opacity:.6}a{color:#fff;opacity:.5;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase}
+</style></head><body>
+<h1>Beat uit masterclass-aanvraag</h1>
+<button id="play">Speel af</button>
+<div class="m" id="info"></div>
+<div class="g" id="g"></div>
+<a href="/">FRONTALstudio</a>
+<script>
+(function(){
+var NAMES=["Kick","Snare","Hat","Clap","Tom","Rim","Open hat","Bass"],N=16,ac,master,buf;
+function A(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.55;master.connect(ac.destination);buf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);var d=buf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(ac.state==="suspended")ac.resume();return ac}
+function g(c,t,v,dur){var x=c.createGain();x.gain.setValueAtTime(v,t);x.gain.exponentialRampToValueAtTime(.0001,t+dur);x.connect(master);return x}
+function nz(c,t,dur,type,f,v){var s=c.createBufferSource();s.buffer=buf;var fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;s.connect(fl);fl.connect(g(c,t,v,dur));s.start(t);s.stop(t+dur+.02)}
+function osc(c,t,type,f1,f2,dur,v){var o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur*.6);o.connect(g(c,t,v,dur));o.start(t);o.stop(t+dur+.02)}
+var V=[
+function(c,t){osc(c,t,"sine",150,42,.4,1)},
+function(c,t){nz(c,t,.2,"highpass",1500,.7);osc(c,t,"triangle",210,120,.12,.5)},
+function(c,t){nz(c,t,.05,"highpass",7500,.35)},
+function(c,t){nz(c,t,.03,"bandpass",1300,.7);nz(c,t+.02,.03,"bandpass",1300,.7);nz(c,t+.04,.16,"bandpass",1300,.6)},
+function(c,t){osc(c,t,"sine",220,90,.3,.8)},
+function(c,t){osc(c,t,"square",1700,1500,.04,.25);nz(c,t,.04,"highpass",3000,.3)},
+function(c,t){nz(c,t,.3,"highpass",7000,.3)},
+function(c,t){var o=c.createOscillator(),f=c.createBiquadFilter();o.type="sawtooth";o.frequency.value=55;f.type="lowpass";f.frequency.value=220;o.connect(f);f.connect(g(c,t,.8,.4));o.start(t);o.stop(t+.45)}];
+// ?b=130.9249.0040... : bpm + 8 x 4 hex tekens (16 stappen per rij, eerste stap = hoogste bit)
+var p=(new URLSearchParams(location.search).get("b")||"").split("."),bpm=Math.min(200,Math.max(40,+p[0]||100)),grid=[],cells=[];
+var gEl=document.getElementById("g");
+for(var r=0;r<8;r++){var v=parseInt((p[1]||"").substr(r*4,4)||"0",16)||0;grid[r]=[];var row=document.createElement("div");row.className="r";row.innerHTML='<span class="l">'+NAMES[r]+'</span>';cells[r]=[];
+ for(var c=0;c<N;c++){var on=(v>>(15-c))&1;grid[r][c]=on;var d=document.createElement("span");d.className="c"+(on?" on":"")+(Math.floor(c/4)%2?" a":"");row.appendChild(d);cells[r][c]=d}
+ gEl.appendChild(row)}
+document.getElementById("info").textContent="BPM "+bpm;
+var step=0,nextT=0,timer=null,queue=[],raf=0,head=-1,btn=document.getElementById("play");
+function sched(){while(nextT<ac.currentTime+.14){for(var r=0;r<8;r++)if(grid[r][step])V[r](ac,nextT);queue.push({s:step,t:nextT});nextT+=60/bpm/4;step=(step+1)%N}}
+function setHead(s){if(head>=0)for(var r=0;r<8;r++)cells[r][head].classList.remove("h");head=s;if(s>=0)for(var r=0;r<8;r++)cells[r][s].classList.add("h")}
+function loop(){while(queue.length&&queue[0].t<=ac.currentTime)setHead(queue.shift().s);raf=requestAnimationFrame(loop)}
+btn.addEventListener("click",function(){if(timer){clearInterval(timer);timer=null;cancelAnimationFrame(raf);queue=[];setHead(-1);btn.textContent="Speel af";btn.classList.remove("on")}
+ else{A();step=0;nextT=ac.currentTime+.06;queue=[];sched();timer=setInterval(sched,25);raf=requestAnimationFrame(loop);btn.textContent="Stop";btn.classList.add("on")}});
+})();
+</script></body></html>
