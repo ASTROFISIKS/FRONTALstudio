@@ -282,7 +282,6 @@
   .shuffle:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 #0a0a0a}
   .artist-btn sup{font-family:'Space Mono',monospace;font-size:.28em;letter-spacing:.05em;opacity:.7;margin-left:.5em;vertical-align:top;position:relative;top:.5em}
   @media (max-width:768px){.archive-intro{padding:1rem 16px 3vh}}
-  @media (hover:hover) and (pointer:fine){html,body,.artist-btn,.shuffle,.sleeve,.nav a,.lang-sw button,.sitemap a{cursor:url(beelden/cursor-f.png) 20 20,url(beelden/cursor-f-2x.png) 20 20,auto}@supports (cursor:image-set(url(a.png) 1x)){html,body,.artist-btn,.shuffle,.sleeve,.nav a,.lang-sw button,.sitemap a{cursor:image-set(url(beelden/cursor-f.png) 1x,url(beelden/cursor-f-2x.png) 2x) 20 20,auto}}}
   /* ═══ NAVIGATIE ═══ */
   .nav { position:fixed; top:0; left:0; width:100%; padding:1.2rem 2rem; display:flex; justify-content:space-between; align-items:center; z-index:200; background:rgba(58,79,240,0.85); backdrop-filter:blur(12px); }
   .nav .back { font-size:0.8rem; font-weight:900; letter-spacing:-0.09em; color:var(--white); text-decoration:none; transition:opacity 0.3s; }
@@ -651,5 +650,6 @@ document.addEventListener('langchange',function(){document.querySelectorAll('.de
 })();
 </script>
 <nav class="sitemap" aria-label="Site"><style>.sitemap{display:flex;flex-wrap:wrap;justify-content:center;gap:0.4rem 1.6rem;padding:1.6rem 1.5rem 2.2rem;font-family:'Nimbus Sans','Helvetica Neue',Arial,sans-serif;position:relative;z-index:5}.sitemap a{font-size:0.62rem;font-weight:900;letter-spacing:0.2em;text-transform:uppercase;text-decoration:none;color:#fff;opacity:0.6;transition:opacity .2s}.sitemap a:hover,.sitemap a:focus-visible{opacity:1}.sitemap a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:4px}</style><a href="/">FRONTAL</a><a href="studio">Studio</a><a href="archief" aria-current="page">Archief</a><a href="masterclasses">Masterclasses</a><a href="mood" target="_blank" rel="noopener">Mood Radio ↗</a><a href="contact">Contact</a></nav>
+<script src="fx.js" defer></script>
 </body>
 </html>

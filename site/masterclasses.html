@@ -316,6 +316,20 @@
                 padding: 5rem 1.5rem 2rem;
             }
         }
+
+        .beatbox{margin:0 0 2.2rem}
+        .beat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.7rem;font-size:.5rem;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:var(--black)}
+        .loop-btn{background:none;border:1px solid var(--black);color:var(--black);font:inherit;font-size:.5rem;font-weight:900;letter-spacing:.2em;text-transform:uppercase;padding:.45rem .8rem;cursor:pointer;transition:background .2s,color .2s}
+        .loop-btn:hover,.loop-btn.on{background:var(--black);color:var(--white-pure)}
+        .pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+        .pad{aspect-ratio:16/10;border:none;background:var(--black);color:rgba(255,255,255,.35);font:inherit;font-size:.5rem;font-weight:900;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:transform .08s,background .12s,color .12s;position:relative;overflow:hidden}
+        .pad:hover{color:#fff}
+        .pad.hit{background:var(--white-pure);color:var(--blue);transform:scale(.94)}
+        .pad:focus-visible{outline:2px solid var(--white-pure);outline-offset:2px}
+        .form-group{transition:transform .2s}.form-group:focus-within{transform:translateX(6px)}
+        input:focus,textarea:focus,select:focus{outline:none;box-shadow:4px 4px 0 var(--black)}
+        .submit{transition:transform .2s,box-shadow .2s,opacity .2s}.submit:hover{opacity:1;transform:translate(-3px,-3px);box-shadow:4px 4px 0 var(--white-pure)}.submit:active{transform:none;box-shadow:none}
+        .eq{color:var(--black)}
     </style>
 </head>
 <body>
@@ -332,6 +346,10 @@
             <p class="subtitle" data-i18n="sub">BEATMAKING en MIXING</p>
             <p class="description"><span data-i18n="desc">Stap binnen in FRONTALstudio en volg hoe we samples choppen, drums bouwen en tracks vormen. Of liever je bestaande tracks naar een hoger niveau tillen, mixen klaar tot master. Geen theorie, maar een namiddag vol concrete technieken, creatieve inzichten en studio-ervaring uit de praktijk.</span><br><br>Astrofisiks</p>
 
+            <div class="beatbox rv" id="beatbox">
+                <div class="beat-head"><span data-i18n="pad_h">Tik een pad</span><button type="button" class="loop-btn" id="loopBtn" data-i18n="pad_loop">▶ Loop</button></div>
+                <div class="pads" id="pads"></div>
+            </div>
             <div class="sessions">
                 <div class="session">
                     <div class="session-day" data-i18n="s_day">Nieuwe data</div>
@@ -410,7 +428,7 @@ document.getElementById("masterclassForm").addEventListener("submit", function(e
         .then(function(d) {
             if (d.success) {
                 document.getElementById("formView").style.display = "none";
-                document.getElementById("successView").style.display = "block";
+                document.getElementById("successView").style.display = "block"; if(window.frontalParty)frontalParty(document.getElementById("successView"));
                 window.scrollTo({ top: 0, behavior: "smooth" });
             } else { fout(); }
         })
@@ -422,6 +440,9 @@ document.getElementById("masterclassForm").addEventListener("submit", function(e
 (function(){
 var T={
 "nl": {
+"pad_h": "Tik een pad",
+"pad_loop": "▶ Loop",
+"pad_stop": "■ Stop",
 "lbl": "MASTERCLASSES",
 "sub": "BEATMAKING en MIXING",
 "desc": "Stap binnen in FRONTALstudio en volg hoe we samples choppen, drums bouwen en tracks vormen. Of liever je bestaande tracks naar een hoger niveau tillen, mixen klaar tot master. Geen theorie, maar een namiddag vol concrete technieken, creatieve inzichten en studio-ervaring uit de praktijk.",
@@ -451,6 +472,9 @@ var T={
 "err": "Er ging iets mis bij het verzenden. Probeer opnieuw of mail naar frontalstudiobxl@gmail.com."
 },
 "en": {
+"pad_h": "Tap a pad",
+"pad_loop": "▶ Loop",
+"pad_stop": "■ Stop",
 "lbl": "MASTERCLASSES",
 "sub": "BEATMAKING and MIXING",
 "desc": "Step inside FRONTALstudio and see how we chop samples, build drums and shape tracks. Or take your own tracks to the next level, mixed and ready for mastering. No theory, just an afternoon of concrete techniques, creative insights and hands-on studio experience.",
@@ -480,6 +504,9 @@ var T={
 "err": "Something went wrong. Try again or email frontalstudiobxl@gmail.com."
 },
 "fr": {
+"pad_h": "Touche un pad",
+"pad_loop": "▶ Boucle",
+"pad_stop": "■ Stop",
 "lbl": "MASTERCLASSES",
 "sub": "BEATMAKING et MIXAGE",
 "desc": "Entre chez FRONTALstudio et découvre comment on découpe des samples, construit des drums et façonne des morceaux. Ou fais passer tes propres morceaux au niveau supérieur, mixés et prêts pour le mastering. Pas de théorie, mais un après-midi de techniques concrètes, d’idées créatives et d’expérience de studio.",
@@ -527,5 +554,34 @@ setLang(det());
 </script>
 
 <nav class="sitemap" aria-label="Site"><style>.sitemap{display:flex;flex-wrap:wrap;justify-content:center;gap:0.4rem 1.6rem;padding:1.6rem 1.5rem 2.2rem;font-family:'Nimbus Sans','Helvetica Neue',Arial,sans-serif;position:relative;z-index:5}.sitemap a{font-size:0.62rem;font-weight:900;letter-spacing:0.2em;text-transform:uppercase;text-decoration:none;color:#0a0a0a;opacity:0.6;transition:opacity .2s}.sitemap a:hover,.sitemap a:focus-visible{opacity:1}.sitemap a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:4px}</style><a href="/">FRONTAL</a><a href="studio">Studio</a><a href="archief">Archief</a><a href="masterclasses" aria-current="page">Masterclasses</a><a href="mood" target="_blank" rel="noopener">Mood Radio ↗</a><a href="contact">Contact</a></nav>
+<script>
+(function(){
+  var NAMES=["Kick","Snare","Hat","Clap","Tom","Rim","Open hat","Bass"],ac,master,buf;
+  function A(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.55;master.connect(ac.destination);buf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);var d=buf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(ac.state==="suspended")ac.resume();return ac}
+  function g(c,t,v,dur){var x=c.createGain();x.gain.setValueAtTime(v,t);x.gain.exponentialRampToValueAtTime(.0001,t+dur);x.connect(master);return x}
+  function nz(c,t,dur,type,f,v){var s=c.createBufferSource();s.buffer=buf;var fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;s.connect(fl);fl.connect(g(c,t,v,dur));s.start(t);s.stop(t+dur+.02)}
+  function osc(c,t,type,f1,f2,dur,v){var o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur*.6);o.connect(g(c,t,v,dur));o.start(t);o.stop(t+dur+.02)}
+  var V=[
+    function(c,t){osc(c,t,"sine",150,42,.4,1)},
+    function(c,t){nz(c,t,.2,"highpass",1500,.7);osc(c,t,"triangle",210,120,.12,.5)},
+    function(c,t){nz(c,t,.05,"highpass",7500,.35)},
+    function(c,t){nz(c,t,.03,"bandpass",1300,.7);nz(c,t+.02,.03,"bandpass",1300,.7);nz(c,t+.04,.16,"bandpass",1300,.6)},
+    function(c,t){osc(c,t,"sine",220,90,.3,.8)},
+    function(c,t){osc(c,t,"square",1700,1500,.04,.25);nz(c,t,.04,"highpass",3000,.3)},
+    function(c,t){nz(c,t,.3,"highpass",7000,.3)},
+    function(c,t){var o=c.createOscillator(),f=c.createBiquadFilter();o.type="sawtooth";o.frequency.value=55;f.type="lowpass";f.frequency.value=220;o.connect(f);f.connect(g(c,t,.8,.4));o.start(t);o.stop(t+.45)}
+  ];
+  var wrap=document.getElementById("pads"),pads=[];
+  NAMES.forEach(function(n,i){var b=document.createElement("button");b.type="button";b.className="pad";b.textContent=n;b.setAttribute("aria-label",n);b.addEventListener("pointerdown",function(){hit(i,true)});b.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();hit(i,true)}});wrap.appendChild(b);pads.push(b)});
+  function hit(i,flash){var c=A();V[i](c,c.currentTime+.005);var p=pads[i];p.classList.add("hit");setTimeout(function(){p.classList.remove("hit")},110)}
+  var pat=[[0,7,2],[2],[1,3],[2],[0,3],[2],[0,1],[2],[],[2,0],[0],[2],[1,3],[2],[0,4],[6]],step=0,timer=null,btn=document.getElementById("loopBtn");
+  function tick(){pat[step].forEach(function(i){hit(i)});step=(step+1)%16}
+  function setBtn(){btn.textContent=tr(timer?"pad_stop":"pad_loop");btn.classList.toggle("on",!!timer)}
+  btn.addEventListener("click",function(){if(timer){clearInterval(timer);timer=null}else{A();step=0;tick();timer=setInterval(tick,60000/92/4)}setBtn()});
+  document.addEventListener("visibilitychange",function(){if(document.hidden&&timer){clearInterval(timer);timer=null;setBtn()}});
+  document.addEventListener("langchange",setBtn);
+})();
+</script>
+<script src="fx.js" defer></script>
 </body>
 </html>
