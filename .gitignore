@@ -10,3 +10,9 @@
 .vscode/
 node_modules/
 *.log
+
+# Interne werkbestanden (niet publiek)
+CLAUDE.md
+.claude/
+sjablonen/
+_to_delete/
