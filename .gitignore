@@ -7,3 +7,7 @@
 .vscode/
 node_modules/
 *.log
+
+# Interne werkbestanden (niet publiek)
+sjablonen/
+_to_delete/

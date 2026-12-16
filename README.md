@@ -1,75 +1,26 @@
 # FRONTALstudio.be
 
-Website van FRONTAL Studio VZW — onafhankelijke muziekstudio, Anspachlaan 77, 1000 Brussel.
+Website van FRONTAL Studio VZW, onafhankelijke muziekstudio in Brussel (Anspachlaan 77, 1000 Brussel).
 Live op **https://frontalstudio.be**.
 
-Gebouwd door Paulo Rietjens. Beheerd door **Lenz** sinds december 2026: onderhoud, nieuwe pagina's, verdere uitwerking.
+Gebouwd door Paulo Rietjens, beheerd door Lenz Adriaens.
 
 ## Hoe het werkt
 
-```
-```
-
-- Pure HTML/CSS/JS, geen build-stap. Wat in `site/` staat, staat online.
-- `vercel.json`: `outputDirectory: "site"`, `cleanUrls: true`.
-- Push naar `main` = live. Push naar een andere branch = preview-link, niet live.
-- De repo blijft **publiek**: op het gratis Vercel-plan gaan commits van anderen dan de eigenaar alleen live bij een publieke repo.
-- Domein frontalstudio.be bij Combell (domein + mailbox info@). A-records wijzen naar Vercel.
-- Formulieren (contact, masterclasses) via Web3Forms → frontalstudiobxl@gmail.com.
+- Pure HTML, CSS en JavaScript, geen build-stap. Wat in `site/` staat, staat online.
+- Hosting op Vercel (`vercel.json`: `outputDirectory: "site"`, `cleanUrls: true`).
+- Push naar `main` zet live. Een andere branch krijgt een preview-link.
+- Formulieren (contact, masterclasses) via Web3Forms naar frontalstudiobxl@gmail.com.
+- Domein bij Combell, A-records wijzen naar Vercel.
 
 ## Structuur
 
-```
-FRONTALstudio/
-├── README.md                dit bestand
-├── .gitignore               houdt Mac-rommel en lokale instellingen buiten git
-├── sjablonen/
-│   └── pagina-sjabloon.html startpunt voor nieuwe pagina's (staat niet live)
-├── vercel.json              hostingconfig
-├── package.json             alleen metadata, geen dependencies
-└── site/                    ← DIT STAAT LIVE
-    ├── index.html               homepage (bureaublad met mappen + 3D-scan)
-    ├── studio.html              studio 1 + 2, gear, 3D-scans
-    ├── archief.html             artiesten + releases + covers (8,3 MB, base64)
-    ├── contact.html             contactformulier
-    ├── masterclasses.html       masterclasses + inschrijfformulier
-    ├── mood.html                FRONTAL Mood Radio (online op /mood, via MOOD-map op homepage)
-    ├── splat.html               3D-scan Studio 1 (58,7 MB)
-    ├── splat-studio2.html       3D-scan Studio 2 (60,4 MB)
-    └── beelden/                 favicon, deelafbeelding en nieuwe foto's
-```
+- `site/` de website: `index`, `studio`, `archief`, `masterclasses`, `contact`, `mood`, `beat`
+- `site/audio/` refrein-fragmenten voor het archief
+- `site/beelden/` afbeeldingen en iconen
+- `site/3d/` 3D-scans van de studio
+- `netlify-redirect/` doorverwijzing van het oude domein
 
-## Lokaal bekijken
+## Huisstijl
 
-- **VS Code + extensie Live Server:** open de map `FRONTALstudio`, rechtsklik `site/index.html` → *Open with Live Server*.
-
-Niet dubbelklikken op de HTML-bestanden: via `file://` werken de 3D-scans en sommige scripts anders dan online.
-
-## Een aanpassing live zetten
-
-**Kleine aanpassing** (tekst, data, een link, een release):
-
-1. GitHub Desktop → *Fetch origin* → *Pull origin* (op `main`).
-3. Samenvatting invullen (`/commit-tekst` stelt er een voor) → *Commit to main* → *Push origin*.
-4. Na ongeveer een minuut staat het op frontalstudio.be. Check het.
-
-**Grote klus** (nieuwe pagina, nieuwe layout, iets weghalen):
-
-1. *Current Branch* → *New Branch* → `lenz/wat-je-doet`.
-2. Werken, testen, committen → *Publish branch*.
-3. Op GitHub verschijnt bij je commit een Vercel-preview: bekijk de site daar, ook op je gsm.
-4. *Create Pull Request* → *Merge pull request*. Dan staat het live.
-
-**Terugdraaien:** GitHub Desktop → *History* → rechtsklik op de commit → *Revert Changes in Commit* → *Push origin*.
-
-## Accounts
-
-| Dienst | Waarvoor | Wie |
-|---|---|---|
-| GitHub `ASTROFISIKS/FRONTALstudio` | code (publieke repo) | Paulo (eigenaar), Lenz (collaborator: lezen, schrijven, pushen, mergen) |
-| Vercel, project `frontalstudio` | hosting + automatische deploys | account van Paulo |
-| Combell | domein frontalstudio.be, DNS, mailbox info@ | Paulo |
-| Web3Forms | formulieren → frontalstudiobxl@gmail.com | Paulo |
-| Netlify | Mood-apps (moodapp2026, transcendent-piroshki) | Paulo — buiten deze repo |
-
-Wachtwoorden nooit in deze repo: hij is publiek.
+Zwart `#0a0a0a`, blauw `#3a4ff0`, Nimbus Sans, geen afgeronde hoeken, schaduwen of emoji. Elke pagina is beschikbaar in NL, EN en FR.
