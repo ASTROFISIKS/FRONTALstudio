@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3a4ff0">
 <title>FRONTALstudio — Archief</title>
 <meta name="description" content="Artiesten en releases die in FRONTAL Studio gemaakt werden.">
 <link rel="icon" href="beelden/favicon-48.png" sizes="48x48" type="image/png">
@@ -21,8 +22,11 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
+  
 
   * { margin:0; padding:0; box-sizing:border-box; }
 
@@ -290,6 +294,7 @@
   .archive-canvas { padding-top: calc(7vh + 3.5rem); }
   .nav-r{display:flex;align-items:center;gap:1.4rem}.lang-sw{display:flex;gap:0.7rem}.lang-sw button{background:none;border:none;font-family:inherit;font-size:0.5rem;font-weight:900;letter-spacing:0.15em;color:var(--white);opacity:0.4;cursor:pointer;padding:0.4rem 0;transition:opacity 0.3s}.lang-sw button:hover{opacity:0.7}.lang-sw button.on{opacity:1}@media(max-width:420px){.nav-r{gap:0.9rem}.lang-sw{gap:0.5rem}}
   @media (max-width: 768px) { .nav { padding:1rem 1.5rem; } }
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -478,7 +483,7 @@ function selectArtist(btn) {
   rels.forEach(function(r, i) {
     var cov;
     if (r.ci >= 0) {
-      cov = '<img src="' + C[r.ci] + '" alt="" loading="lazy">';
+      cov = '<img src="' + C[r.ci] + '" alt="" loading="lazy" decoding="async">';
     } else {
       cov = '<div class="no-cover">—</div>';
     }

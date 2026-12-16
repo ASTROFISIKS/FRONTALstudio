@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3a4ff0">
     <title>FRONTALstudio — Masterclasses</title>
 <meta name="description" content="Masterclasses beatmaking en mixing in FRONTAL Studio, Brussel.">
 <link rel="icon" href="beelden/favicon-48.png" sizes="48x48" type="image/png">
@@ -341,7 +342,8 @@
         input:focus,textarea:focus,select:focus{outline:none;box-shadow:4px 4px 0 var(--black)}
         .submit{transition:transform .2s,box-shadow .2s,opacity .2s}.submit:hover{opacity:1;transform:translate(-3px,-3px);box-shadow:4px 4px 0 var(--white-pure)}.submit:active{transform:none;box-shadow:none}
         .eq{color:var(--black)}
-    </style>
+    a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+</style>
 </head>
 <body>
 
@@ -441,8 +443,17 @@ document.getElementById("masterclassForm").addEventListener("submit", function(e
     btn.disabled = true;
     btn.textContent = tr("sending");
     function fout() { btn.disabled = false; btn.textContent = tr("submit"); err.textContent = tr("err"); }
-    fetch(form.action, { method: "POST", body: new FormData(form) })
-        .then(function(r) { return r.json(); })
+    function post(file) {
+        var fd = new FormData(form);
+        if (file) fd.append("attachment", file, file.name);
+        return fetch(form.action, { method: "POST", body: fd }).then(function(r) { return r.json(); });
+    }
+    (window.frontalBeatFile ? window.frontalBeatFile() : Promise.resolve(null))
+        .then(function(file) {
+            /* Bijlage is een Web3Forms Pro-functie. Lukt het niet, dan gaat de aanvraag zonder bijlage (met luisterlink) toch door. */
+            return post(file).then(function(d) { return (!d.success && file) ? post(null) : d; })
+                .catch(function() { if (file) return post(null); throw 0; });
+        })
         .then(function(d) {
             if (d.success) {
                 document.getElementById("formView").style.display = "none";
@@ -626,6 +637,27 @@ setLang(det());
   function setBtn(){btn.textContent=tr(timer?"pad_stop":"pad_loop");btn.classList.toggle("on",!!timer)}
   function start(){A();step=0;nextT=ac.currentTime+.06;queue=[];sched();timer=setInterval(sched,25);raf=requestAnimationFrame(loop);setBtn()}
   function stop(){clearInterval(timer);timer=null;cancelAnimationFrame(raf);queue=[];setHead(-1);setBtn()}
+  window.frontalBeatFile=function(){
+    var any=false;for(var r=0;r<8;r++)for(var c=0;c<N;c++)if(grid[r][c])any=true;
+    var OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+    if(!(dirty&&any)||!OC)return Promise.resolve(null);
+    if(timer)stop();
+    var sr=32000,loops=4,st=60/bpm/4,oc=new OC(1,Math.ceil(sr*(st*N*loops+1.2)),sr),sm=master,sb=buf;
+    master=oc.createGain();master.gain.value=.55;master.connect(oc.destination);
+    buf=oc.createBuffer(1,sr*.5,sr);var nd=buf.getChannelData(0);for(var i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+    for(var l=0;l<loops;l++)for(var c2=0;c2<N;c2++)for(var r2=0;r2<8;r2++)if(grid[r2][c2])V[r2](oc,.05+(l*N+c2)*st);
+    master=sm;buf=sb;
+    return new Promise(function(res){
+      var p=oc.startRendering();if(p&&p.then)p.then(res);else oc.oncomplete=function(e){res(e.renderedBuffer)};
+    }).then(function(ab){
+      var d=ab.getChannelData(0),n=d.length,pk=0,i;for(i=0;i<n;i++){var a=Math.abs(d[i]);if(a>pk)pk=a}
+      var g=pk>0?.9/pk:1,o=new DataView(new ArrayBuffer(44+n*2));
+      function w(p,t){for(var k=0;k<t.length;k++)o.setUint8(p+k,t.charCodeAt(k))}
+      w(0,"RIFF");o.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");o.setUint32(16,16,true);o.setUint16(20,1,true);o.setUint16(22,1,true);o.setUint32(24,sr,true);o.setUint32(28,sr*2,true);o.setUint16(32,2,true);o.setUint16(34,16,true);w(36,"data");o.setUint32(40,n*2,true);
+      for(i=0;i<n;i++){var v=Math.max(-1,Math.min(1,d[i]*g));o.setInt16(44+i*2,v<0?v*32768:v*32767,true)}
+      return new File([o],"beat-"+bpm+"bpm.wav",{type:"audio/wav"});
+    }).catch(function(){return null});
+  };
   btn.addEventListener("click",function(){timer?stop():start()});
   document.getElementById("bpm").addEventListener("input",function(){bpm=+this.value;document.getElementById("bpmV").textContent=bpm;sync()});
   document.getElementById("exBtn").addEventListener("click",function(){dirty=true;load(PRE[pi]);pi=(pi+1)%PRE.length;sync()});

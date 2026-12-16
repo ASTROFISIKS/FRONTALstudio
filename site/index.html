@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
 <title>FRONTALstudio</title>
 <meta name="description" content="Onafhankelijke muziekstudio aan de Anspachlaan 77 in Brussel. Recording, mixing en masterclasses.">
 <link rel="icon" href="beelden/favicon-48.png" sizes="48x48" type="image/png">
@@ -36,7 +37,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;o
 .lang-switch{position:absolute;top:1.2rem;right:2rem;display:flex;gap:0.5rem;align-items:center;z-index:10}
 .lang-switch button{background:none;border:none;color:var(--white-pure);font-family:inherit;font-size:0.5rem;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;opacity:0.15;transition:opacity 0.3s;padding:0;font-weight:500}
 .lang-switch button.active{opacity:0.55}.lang-switch button:hover{opacity:0.4}
-.lang-sep{color:var(--white-pure);opacity:0.08;font-size:0.4rem;user-select:none}
+.lang-sep{color:var(--white-pure);opacity:0.08;font-size:0.55rem;user-select:none}
 .tagline-bar{background:var(--black);padding:0.8rem 2rem;flex-shrink:0;display:flex;justify-content:space-between;align-items:center;gap:1rem}
 .tagline-hint{font-size:0.62rem;font-weight:900;letter-spacing:0.17em;text-transform:uppercase;color:var(--white-pure);opacity:0.85;white-space:nowrap}
 .tagline-text{font-size:0.65rem;font-weight:900;letter-spacing:0.17em;text-transform:uppercase;color:var(--white);opacity:0.5}
@@ -71,13 +72,15 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;o
 #snd{position:fixed;left:2rem;top:1.2rem;z-index:20;background:none;border:none;color:var(--white-pure);font-family:inherit;font-size:0.5rem;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;opacity:0.55;padding:0.3rem 0;font-weight:500;transition:opacity 0.3s}
 #snd:hover{opacity:0.9}
 #snd:focus-visible{outline:1px solid var(--white-pure);outline-offset:3px}
-</style></head><body>
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+</style><script type="application/ld+json">{"@context":"https://schema.org","@type":"MusicGroup","@id":"https://frontalstudio.be/#studio","name":"FRONTALstudio","url":"https://frontalstudio.be/","description":"Onafhankelijke muziekstudio en vzw in Brussel: opnemen, produceren, mixen, masterclasses en een archief van releases.","email":"frontalstudiobxl@gmail.com","sameAs":["https://instagram.com/frontalstudio"],"address":{"@type":"PostalAddress","streetAddress":"Anspachlaan 77","postalCode":"1000","addressLocality":"Brussel","addressCountry":"BE"}}</script>
+</head><body>
 <div class="desktop">
 <div class="blue-panel">
 <iframe id="splat-home" title="3D-scan van de studio" data-src="splat.html" allow="autoplay; xr-spatial-tracking" allowfullscreen></iframe>
 <div id="splat-home-tint"></div>
 <div class="lang-switch" id="langSwitch"><button data-lang="en">EN</button><span class="lang-sep">/</span><button data-lang="nl" class="active">NL</button><span class="lang-sep">/</span><button data-lang="fr">FR</button></div>
-<div class="hero-title">FRONTALstudio</div>
+<h1 class="hero-title">FRONTALstudio</h1>
 </div>
 <div class="tagline-bar"><div class="tagline-text" data-i18n="tagline">INDEPENDENT MUSIC STUDIO BASED IN BRUSSELS</div></div>
 <div class="desktop-area" id="desktopArea">
