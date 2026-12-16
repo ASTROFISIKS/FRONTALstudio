@@ -59,6 +59,10 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;o
 @media(prefers-reduced-motion:reduce){.ticker-track{animation:none}.ticker-track span+span{display:none}.ticker{overflow:hidden;text-overflow:ellipsis}}
 .ticker{padding-bottom:calc(0.55rem + env(safe-area-inset-bottom,0px))}
 @media(max-width:768px){.ticker{padding:0.85rem 1.4rem calc(0.85rem + env(safe-area-inset-bottom,0px));white-space:normal;text-align:center}.ticker-track{display:block;animation:none;transform:none}.ticker-track span{display:block;padding:0;font-size:0.56rem;line-height:1.9;letter-spacing:0.16em}.ticker-track span+span{display:none}.desktop-area{align-content:center!important;flex:1}}
+.folder--studio{translate:0 6px;rotate:-1.2deg}.folder--archief{translate:0 -8px;rotate:.8deg}.folder--masterclasses{translate:0 10px;rotate:-.6deg}.folder--mood{translate:0 -4px;rotate:1.2deg}.folder--contact{translate:0 8px;rotate:-.9deg}
+.desktop-area{padding-top:1.6rem}
+@media(max-width:768px){.folder--studio{translate:0 4px}.folder--archief{translate:0 -5px}.folder--masterclasses{translate:0 6px}.folder--mood{translate:0 -3px}.folder--contact{translate:0 5px}}
+@media(prefers-reduced-motion:reduce){.folder{rotate:none!important}}
 @keyframes folderOpen{0%{transform:scale(1);opacity:1}50%{transform:scale(1.15);opacity:0.7}100%{transform:scale(0.9);opacity:0}}
 .folder.opening{animation:folderOpen 0.3s ease forwards;pointer-events:none}
 @media(min-width:769px) and (max-height:700px){.blue-panel{flex:0 0 58%}}
