@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="nl"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0a0a">
 <title>FRONTALstudio — Studio</title>
 <meta name="description" content="Studio 1 en Studio 2 van FRONTAL in 3D, met de volledige gearlijst.">
 <link rel="icon" href="beelden/favicon-48.png" sizes="48x48" type="image/png">
@@ -89,14 +90,14 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
 /* GEAR */
 .gear{padding:1.5rem 2rem 3rem;max-width:none;margin:0}
 .gear-block{margin-bottom:2.5rem}
-.gear-label{font-size:0.4rem;font-weight:900;letter-spacing:0.2em;text-transform:uppercase;color:var(--blue);margin-bottom:0.8rem;opacity:0.7}
+.gear-label{font-size:0.55rem;font-weight:900;letter-spacing:0.2em;text-transform:uppercase;color:var(--blue);margin-bottom:0.8rem;opacity:0.7}
 .gear-studio-label{font-size:1rem;font-weight:900;letter-spacing:-0.05em;color:var(--white-pure);margin-bottom:1.5rem;padding-bottom:0.5rem;border-bottom:none}
 .gear-items{font-size:1rem;font-weight:900;letter-spacing:-0.05em;line-height:2;color:var(--white-pure);opacity:1}
 .gear-items span{opacity:1;color:var(--white-pure)}
 
 /* LANG TOGGLE */
 .lang{position:fixed;bottom:1.5rem;right:2rem;display:flex;gap:0.3rem;z-index:100}
-.lang button{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:var(--white);font-family:inherit;font-size:0.4rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.25rem 0.5rem;cursor:pointer;transition:all 0.2s;font-weight:700}
+.lang button{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:var(--white);font-family:inherit;font-size:0.55rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.25rem 0.5rem;cursor:pointer;transition:all 0.2s;font-weight:700}
 .lang button:hover,.lang button.on{background:var(--blue);color:var(--white-pure);border-color:var(--blue)}
 .t-nl,.t-fr{display:none}
 body.nl .t-en{display:none}body.nl .t-nl{display:inline}body.nl .t-nl-b{display:block}
@@ -106,6 +107,7 @@ body.nl .t-en-b{display:none}body.fr .t-en-b{display:none}
 body.nl .t-nl-b{display:block}body.fr .t-fr-b{display:block}
 body.en .t-en-b{display:block}
 
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .about{max-width:900px;margin:0 auto;padding:4rem 2rem 1.5rem}
 .about h2{font-size:clamp(1.8rem,5vw,3.2rem);font-weight:900;letter-spacing:-0.05em;line-height:1;color:var(--white-pure);margin-bottom:1.4rem}
 .about p{font-size:1rem;line-height:1.7;color:var(--white);opacity:0.8;max-width:42rem}
@@ -122,18 +124,20 @@ body.en .t-en-b{display:block}
 .cta a:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 #fff}.cta a:hover span{transform:translateX(5px)}
 @media(prefers-reduced-motion:reduce){.gear-items span,.cta a,.cta a span{transition:none}}
 /* FOOTER */
-.foot{padding:3rem 2rem;text-align:center;font-size:0.4rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--white);opacity:0.15}
+.foot{padding:3rem 2rem;text-align:center;font-size:0.55rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--white);opacity:0.5}
 
 @media(max-width:768px){
   .hero h1{font-size:1.8rem}
   .photos.two,.photos.three{grid-template-columns:1fr}
   .section{padding:2.5rem 1.5rem}
 }
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 </style>
 </head>
 <body class="nl">
 <div class="nav"><a class="back" href="index.html">← FRONTALstudio</a><span class="lbl">Studio</span></div>
 <div class="lang lang-sw" role="group" aria-label="Taal / Language / Langue"><button type="button" data-lang="en">EN</button><button type="button" data-lang="nl">NL</button><button type="button" data-lang="fr">FR</button></div>
+<h1 class="vh">FRONTALstudio Studio 1 &amp; Studio 2</h1>
 <div class="splat-container" style="position:relative;height:85vh;overflow:hidden">
 <iframe id="splat-bg" title="3D-scan van Studio 1" src="splat.html" allow="autoplay; xr-spatial-tracking" allowfullscreen></iframe>
 <div id="splat-tint"></div>
@@ -172,7 +176,7 @@ function hideSplatControls(frame){
       const style = sd.createElement('style');
       style.textContent = '#controlsWrap,#buttonsContainer,#timelineContainer,.controlButton{display:none!important}';
       sd.head.appendChild(style);
-    }catch(e){console.log('Could not hide splat controls',e)}
+    }catch(e){}
   });
 }
 hideSplatControls(document.getElementById('splat-bg'));
