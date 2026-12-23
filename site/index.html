@@ -113,6 +113,9 @@ document.getElementById("desktopArea").addEventListener("click",function(e){if(e
 function openFolder(el,page){el.classList.add("opening");setTimeout(function(){window.location.href=page+".html"},300)}
 // 3D-scan: laadt automatisch (desktop en gsm), net nadat de rest van de pagina er staat
 var sf=document.getElementById('splat-home');
+// Laadbalk van de 3D-viewer verbergen, al tijdens het laden
+function noLoader(f){if(!f)return;var t=setInterval(function(){try{var d=f.contentDocument;if(d&&d.head&&d.getElementById('loadingWrap')){var s=d.createElement('style');s.textContent='#loadingWrap{display:none!important}';d.head.appendChild(s);clearInterval(t)}}catch(e){clearInterval(t)}},50);setTimeout(function(){clearInterval(t)},60000)}
+noLoader(sf);
 function loadSplat(){var c=navigator.connection||{};if(c.saveData||/^(slow-2g|2g|3g)$/.test(c.effectiveType||''))return;if(sf&&!sf.src){sf.src=sf.getAttribute('data-src')}}
 if(document.readyState==='complete')loadSplat();else window.addEventListener('load',loadSplat)
 
