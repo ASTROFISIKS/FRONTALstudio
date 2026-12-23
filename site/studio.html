@@ -134,8 +134,6 @@ body.en .t-en-b{display:block}
 @media(max-width:768px){
   .splat-container{height:62vh!important}
   .splat-container iframe{pointer-events:none}
-  .splat-container.live iframe{pointer-events:auto}
-  .splat-container.live{touch-action:none}
   .nav .lbl{display:none}
   .lang{top:.8rem;bottom:auto;right:1rem}
   .lang button{padding:.45rem .7rem;font-size:.6rem}
@@ -144,8 +142,6 @@ body.en .t-en-b{display:block}
   .gear-items{font-size:.85rem;line-height:1.9}
   .cta{padding:2rem 1.5rem 3rem}
 }
-.splat-toggle{display:none}
-@media(max-width:768px){.splat-toggle{display:block;position:absolute;right:1rem;bottom:1rem;z-index:3;background:var(--blue);color:#fff;border:0;font:inherit;font-weight:900;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;padding:.8rem 1.1rem}}
 a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 </style>
 </head>
@@ -157,7 +153,6 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
 <iframe id="splat-bg" title="3D-scan van Studio 1" src="splat.html" allow="autoplay; xr-spatial-tracking" allowfullscreen></iframe>
 <div id="splat-tint"></div>
 <div class="splat-label">Studio 1</div>
-<button type="button" class="splat-toggle"><span class="t-en">Explore in 3D</span><span class="t-nl">Verken in 3D</span><span class="t-fr">Explorer en 3D</span></button>
 </div>
 
 <section class="about"><h2 class="t-en-b">A workplace for makers.</h2><h2 class="t-nl-b">Een werkplek voor makers.</h2><h2 class="t-fr-b">Un lieu de travail pour créateurs.</h2><p class="t-en-b">FRONTALstudio is a non-profit (vzw) in the centre of Brussels, right by the Beurs: a professional place to record, produce and mix, without the barrier of a commercial studio. Established and emerging artists share the same space and learn from each other. Besides sessions we run workshops and masterclasses.</p><p class="t-nl-b">FRONTALstudio is een Brusselse vzw vlak bij de Beurs: een professionele plek om op te nemen, te produceren en te mixen, zonder de drempel van een commerciële studio. Gevestigde en opkomende artiesten delen er dezelfde ruimte en leren van elkaar. Naast sessies organiseren we workshops en masterclasses.</p><p class="t-fr-b">FRONTALstudio est une asbl bruxelloise, près de la Bourse : un lieu professionnel pour enregistrer, produire et mixer, sans le seuil d'un studio commercial. Artistes confirmés et émergents partagent le même espace et apprennent les uns des autres. En plus des sessions, nous organisons des ateliers et des masterclasses.</p></section>
@@ -170,7 +165,6 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
 <iframe id="splat-bg2" title="3D-scan van Studio 2" class="splat-iframe" src="splat-studio2.html" loading="lazy" allow="autoplay; xr-spatial-tracking" allowfullscreen></iframe>
 <div id="splat-tint2" class="splat-tint-overlay"></div>
 <div class="splat-label">Studio 2</div>
-<button type="button" class="splat-toggle"><span class="t-en">Explore in 3D</span><span class="t-nl">Verken in 3D</span><span class="t-fr">Explorer en 3D</span></button>
 </div>
 
 <div class="gear">
@@ -243,8 +237,5 @@ document.body.classList.remove('en','nl','fr');document.body.classList.add(getLa
 
 
 <nav class="sitemap" aria-label="Site"><style>.sitemap{display:flex;flex-wrap:wrap;justify-content:center;gap:0.4rem 1.6rem;padding:1.6rem 1.5rem 2.2rem;font-family:'Nimbus Sans','Helvetica Neue',Arial,sans-serif;position:relative;z-index:5}.sitemap a{font-size:0.62rem;font-weight:900;letter-spacing:0.2em;text-transform:uppercase;text-decoration:none;color:#fff;opacity:0.6;transition:opacity .2s}.sitemap a:hover,.sitemap a:focus-visible{opacity:1}.sitemap a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:4px}</style><a href="/">FRONTAL</a><a href="studio" aria-current="page">Studio</a><a href="archief">Archief</a><a href="masterclasses">Masterclasses</a><a href="mood" target="_blank" rel="noopener">Mood Radio</a><a href="contact">Contact</a></nav>
-<script>
-document.querySelectorAll('.splat-toggle').forEach(function(b){b.addEventListener('click',function(){var c=b.parentElement,on=c.classList.toggle('live');b.querySelector('.t-en').textContent=on?'Done':'Explore in 3D';b.querySelector('.t-nl').textContent=on?'Klaar':'Verken in 3D';b.querySelector('.t-fr').textContent=on?'Terminé':'Explorer en 3D'})});
-</script>
 <script src="fx.js" defer></script>
 </body></html>
