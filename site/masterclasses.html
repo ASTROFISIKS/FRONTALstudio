@@ -363,7 +363,7 @@
                 <div class="beat-head"><span data-i18n="pad_h">Bouw je beat</span><span class="bpm">BPM <b id="bpmV">92</b></span></div>
                 <div class="seq" id="seq"></div>
                 <div class="seq-ctl">
-                    <button type="button" class="loop-btn" id="playBtn" data-i18n="pad_loop">▶ Speel</button>
+                    <button type="button" class="loop-btn" id="playBtn" data-i18n="pad_loop">Speel</button>
                     <input type="range" id="bpm" min="60" max="150" value="92" aria-label="BPM">
                     <button type="button" class="loop-btn" id="exBtn" data-i18n="ex">Voorbeeld</button>
                     <button type="button" class="loop-btn" id="clrBtn" data-i18n="clr">Wis</button>
@@ -470,8 +470,8 @@ document.getElementById("masterclassForm").addEventListener("submit", function(e
 var T={
 "nl": {
 "pad_h": "Bouw je beat",
-"pad_loop": "▶ Speel",
-"pad_stop": "■ Stop",
+"pad_loop": "Speel",
+"pad_stop": "Stop",
 "ex": "Voorbeeld",
 "clr": "Wis",
 "beat_note": "Je beat gaat mee met je aanvraag.",
@@ -505,8 +505,8 @@ var T={
 },
 "en": {
 "pad_h": "Build your beat",
-"pad_loop": "▶ Play",
-"pad_stop": "■ Stop",
+"pad_loop": "Play",
+"pad_stop": "Stop",
 "ex": "Example",
 "clr": "Clear",
 "beat_note": "Your beat is sent along with your request.",
@@ -540,8 +540,8 @@ var T={
 },
 "fr": {
 "pad_h": "Construis ton beat",
-"pad_loop": "▶ Jouer",
-"pad_stop": "■ Stop",
+"pad_loop": "Jouer",
+"pad_stop": "Stop",
 "ex": "Exemple",
 "clr": "Effacer",
 "beat_note": "Ton beat part avec ta demande.",
@@ -591,7 +591,7 @@ setLang(det());
 })();
 </script>
 
-<nav class="sitemap" aria-label="Site"><style>.sitemap{display:flex;flex-wrap:wrap;justify-content:center;gap:0.4rem 1.6rem;padding:1.6rem 1.5rem 2.2rem;font-family:'Nimbus Sans','Helvetica Neue',Arial,sans-serif;position:relative;z-index:5}.sitemap a{font-size:0.62rem;font-weight:900;letter-spacing:0.2em;text-transform:uppercase;text-decoration:none;color:#0a0a0a;opacity:0.6;transition:opacity .2s}.sitemap a:hover,.sitemap a:focus-visible{opacity:1}.sitemap a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:4px}</style><a href="/">FRONTAL</a><a href="studio">Studio</a><a href="archief">Archief</a><a href="masterclasses" aria-current="page">Masterclasses</a><a href="mood" target="_blank" rel="noopener">Mood Radio ↗</a><a href="contact">Contact</a></nav>
+<nav class="sitemap" aria-label="Site"><style>.sitemap{display:flex;flex-wrap:wrap;justify-content:center;gap:0.4rem 1.6rem;padding:1.6rem 1.5rem 2.2rem;font-family:'Nimbus Sans','Helvetica Neue',Arial,sans-serif;position:relative;z-index:5}.sitemap a{font-size:0.62rem;font-weight:900;letter-spacing:0.2em;text-transform:uppercase;text-decoration:none;color:#0a0a0a;opacity:0.6;transition:opacity .2s}.sitemap a:hover,.sitemap a:focus-visible{opacity:1}.sitemap a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:4px}</style><a href="/">FRONTAL</a><a href="studio">Studio</a><a href="archief">Archief</a><a href="masterclasses" aria-current="page">Masterclasses</a><a href="mood" target="_blank" rel="noopener">Mood Radio</a><a href="contact">Contact</a></nav>
 <script>
 (function(){
   var NAMES=["Kick","Snare","Hat","Clap","Tom","Rim","Open hat","Bass"],ac,master,buf,N=16;

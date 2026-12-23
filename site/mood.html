@@ -144,7 +144,7 @@
     background: transparent;
     border: 1px solid rgba(255,255,255,0.15);
     color: rgba(255,255,255,0.55);
-    font-size: 14px;
+    font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase;
     cursor: pointer;
     z-index: 50;
     display: flex; align-items: center; justify-content: center;
@@ -315,7 +315,7 @@
 
   <a id="backlink" href="/">← frontalstudio.be</a>
   <img id="brand" src="beelden/mood-logo.png" alt="Frontal Mood Radio" draggable="false">
-  <button id="settingsBtn" title="Settings">⚙</button>
+  <button id="settingsBtn" title="Settings">Set</button>
   <div id="settings">
     <button id="settingsClose" title="Close">×</button>
     <div class="presets">
@@ -335,7 +335,6 @@
     <div id="saveStatus"></div>
     <h3 style="margin-top:0;">Font family</h3>
     <div class="presets type-presets" id="typeFamilies"></div>
-    <!-- sliders injected by JS -->
     <div id="sliders"></div>
   </div>
 
@@ -663,7 +662,7 @@
       an.connect(ctx.destination);
       fx.ctx = ctx; fx.an = an; fx.data = new Uint8Array(an.frequencyBinCount); fx.real = true;
       ctx.resume().catch(() => {});
-    } catch (e) { fx.real = false; console.warn('[FRONTAL] analyser unavailable, using simulated beat', e); }
+    } catch (e) { fx.real = false; }
   }
   // hervat de AudioContext bij elke interactie (iOS/Safari zetten hem soms terug op 'suspended')
   ['pointerdown', 'touchstart', 'keydown'].forEach(ev =>
@@ -1781,7 +1780,6 @@
     } catch (e) {
       flashStatus('SAVE FAILED: ' + (e && e.message ? e.message.slice(0,40) : 'unknown'),
                   'rgba(240,120,120,0.9)');
-      console.error('[FRONTAL] save error:', e);
     }
   }
   function loadParams(silent) {
@@ -1797,7 +1795,6 @@
       return true;
     } catch (e) {
       if (!silent) flashStatus('LOAD FAILED', 'rgba(240,120,120,0.9)');
-      console.error('[FRONTAL] load error:', e);
       return false;
     }
   }
