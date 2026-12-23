@@ -193,7 +193,7 @@ function hideSplatControls(frame){
 hideSplatControls(document.getElementById('splat-bg'));
 hideSplatControls(document.getElementById('splat-bg2'));
 // Laadbalk van de 3D-viewer verbergen, al tijdens het laden
-function noLoader(f){if(!f)return;var t=setInterval(function(){try{var d=f.contentDocument;if(d&&d.head&&d.getElementById('loadingWrap')){var s=d.createElement('style');s.textContent='#loadingWrap{display:none!important}';d.head.appendChild(s);clearInterval(t)}}catch(e){clearInterval(t)}},50);setTimeout(function(){clearInterval(t)},60000)}
+function noLoader(f){if(!f)return;var t=setInterval(function(){try{var d=f.contentDocument;if(d&&d.head&&d.getElementById('loadingWrap')){var s=d.createElement('style');s.textContent='#loadingWrap{display:none!important}';d.head.appendChild(s);clearInterval(t)}}catch(e){clearInterval(t)}},100)}
 noLoader(document.getElementById('splat-bg'));
 noLoader(document.getElementById('splat-bg2'));
 </script>
